@@ -1,6 +1,7 @@
 import { Check, FileCode2, FlaskConical, Lightbulb, ShieldCheck, Ticket } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { FLOW, SECTION_NOTES } from '../content.js';
+import CircularCarousel from './CircularCarousel.jsx';
 import SectionHead from './SectionHead.jsx';
 
 const DIFF_LINES = [
@@ -14,9 +15,8 @@ const DIFF_LINES = [
 const DIFF_SIGN = { removed: '−', added: '+' };
 
 /**
- * The idea at a glance: five stops joined by one line.
- * The line draws with scroll where the browser supports scroll timelines,
- * and is simply drawn everywhere else.
+ * The idea at a glance: the five stops of a simulation, standing on a ring that turns slowly.
+ * Drag it, or click a stop to bring it to the front.
  */
 export default function FlowSection() {
   return (
@@ -24,25 +24,25 @@ export default function FlowSection() {
       <div className="container">
         <SectionHead title="One ticket, start to finish." note={SECTION_NOTES.flow} />
 
-        <div className="flow__track">
-          <svg className="flow__line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 20 H 1000" />
-          </svg>
-
-          <ol className="flow__stops">
-            {FLOW.map((stop, index) => (
-              <li key={stop.id} className="stop" data-reveal style={{ '--i': index }}>
-                <span className="stop__node num" aria-hidden="true">
-                  {index + 1}
-                </span>
+        <div data-reveal>
+          <CircularCarousel
+            items={FLOW}
+            label="The five stops of a simulation"
+            renderItem={(stop, index) => (
+              <article className="stop stop--card is-revealed">
+                <header className="stop__head">
+                  <span className="stop__node num" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <h3 className="stop__title">{stop.title}</h3>
+                </header>
                 <div className="stop__visual" aria-hidden="true">
                   <StopVisual id={stop.id} />
                 </div>
-                <h3 className="stop__title">{stop.title}</h3>
                 <p className="stop__line">{stop.line}</p>
-              </li>
-            ))}
-          </ol>
+              </article>
+            )}
+          />
         </div>
       </div>
     </section>
