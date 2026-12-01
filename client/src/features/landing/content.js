@@ -112,7 +112,12 @@ export const HINT_LIMIT = 4;
 /** Voice and VS Code, each with one line. */
 export const TOOLS = {
   voice: { title: 'Speak, and they answer aloud', line: 'Use the microphone with your manager and teammates. Their voices come from ElevenLabs.' },
-  editor: { title: 'Open in VS Code', line: 'One click opens the ticket. Every save comes back to OnWard.' },
+  editor: {
+    title: 'Open in VS Code',
+    line: 'One click opens the ticket. Every save comes back to OnWard.',
+    folder: 'shop-app',
+    files: ['cart.js', 'coupon.js', 'cart.test.js', 'README.md'],
+  },
 };
 
 export const ROLES = [

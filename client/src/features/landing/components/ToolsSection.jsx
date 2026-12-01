@@ -2,6 +2,7 @@ import { Check, Mic, Volume2 } from 'lucide-react';
 import { SECTION_NOTES, TOOLS } from '../content.js';
 import { followPointer } from '../hooks/useCountUp.js';
 import { ElevenLabsMark, VsCodeMark } from './BrandMarks.jsx';
+import FolderFloat from './FolderFloat.jsx';
 import SectionHead from './SectionHead.jsx';
 
 const WAVE = [34, 58, 82, 46, 96, 62, 38, 74, 100, 54, 30, 68, 88, 42, 60, 78, 36, 52];
@@ -44,6 +45,8 @@ export default function ToolsSection() {
           <li className="tool spot" onPointerMove={followPointer}>
             <div className="tool__art" aria-hidden="true">
               <div className="sync">
+                <FolderFloat items={TOOLS.editor.files} label={TOOLS.editor.folder} sublabel={`${TOOLS.editor.files.length} files`} />
+                <span className="sync__wire" />
                 <div className="win sync__editor">
                   <div className="win__bar">
                     <VsCodeMark className="sync__mark" />
