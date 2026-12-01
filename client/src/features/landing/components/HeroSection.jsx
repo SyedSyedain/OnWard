@@ -16,10 +16,16 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
       <FlowPaths className="hero__paths" />
       <div className="container hero__grid">
         <div className="hero__copy">
-          <h1 className="headline">
+          <h1 className="headline" aria-label={HEADLINE.join(' ')} onPointerMove={stir} onPointerLeave={settle}>
             {HEADLINE.map((line, index) => (
-              <span key={line} className="headline__line" style={{ '--i': index }}>
-                <span>{line}</span>
+              <span key={line} className="headline__line" style={{ '--i': index }} aria-hidden="true">
+                <span>
+                  {[...line].map((letter, at) => (
+                    <span key={at} className="headline__letter">
+                      {letter}
+                    </span>
+                  ))}
+                </span>
               </span>
             ))}
           </h1>
@@ -52,6 +58,21 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
       </div>
     </section>
   );
+}
+
+const REACH = 150;
+
+/** The letters near the pointer rise and warm to orange; the further away, the less. */
+function stir(event) {
+  for (const letter of event.currentTarget.querySelectorAll('.headline__letter')) {
+    const box = letter.getBoundingClientRect();
+    const distance = Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
+    letter.style.setProperty('--near', Math.max(0, 1 - distance / REACH).toFixed(3));
+  }
+}
+
+function settle(event) {
+  for (const letter of event.currentTarget.querySelectorAll('.headline__letter')) letter.style.setProperty('--near', '0');
 }
 
 /** The demo leans a little towards the pointer, as if it were a card on a desk. */

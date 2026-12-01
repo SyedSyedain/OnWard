@@ -1274,3 +1274,34 @@
 .segmented:has(> :nth-child(2):last-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+/* ── the headline answers the pointer: nearby letters rise, lean and warm to orange ── */
+.headline__letter {
+  display: inline-block;
+  white-space: pre;
+  color: color-mix(in oklab, var(--color-accent) calc(var(--near, 0) * 100%), var(--color-ink));
+  transform: translateY(calc(var(--near, 0) * -0.12em)) rotate(calc(var(--near, 0) * -5deg))
+    scale(calc(1 + var(--near, 0) * 0.08));
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    color 300ms var(--ease-out);
+}
+/* room for a lifted letter inside the line's clip */
+.headline__line {
+  padding-top: 0.14em;
+  margin-top: -0.14em;
+}
+
+/* the main button: its label stays above the passing light, and reads at a glance */
+.key--hero {
+  min-height: 60px;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.key--hero__label,
+.key--hero__arrow {
+  z-index: 1;
+}
+.key--hero::after {
+  mix-blend-mode: soft-light;
+}
