@@ -35,21 +35,21 @@ export default function TopBar({
 
       <HomeLink />
 
-      <span className="hidden h-10 w-px bg-ink-3 md:block" aria-hidden />
+      <span className="hidden h-8 w-px bg-ink-3 md:block" aria-hidden />
       <p className="hidden min-w-0 flex-col leading-tight md:flex">
-        <span className="truncate text-lg font-semibold">{session.simulationName}</span>
-        <span className="truncate text-sm text-paper-3/70">{ROLES.find((role) => role.id === session.roleId)?.title ?? session.roleId}</span>
+        <span className="truncate text-base font-semibold">{session.simulationName}</span>
+        <span className="truncate text-[13px] text-paper-3/70">{ROLES.find((role) => role.id === session.roleId)?.title ?? session.roleId}</span>
       </p>
 
       <button
         type="button"
         onClick={onOpenTask}
         title="Open the task"
-        className="bar-button bar-button--line ml-1 pl-5 pr-2.5 max-md:min-w-0 max-md:shrink"
+        className="bar-button bar-button--line ml-1 pl-4 pr-2 max-md:min-w-0 max-md:shrink"
       >
-        <span className="font-mono text-[15px]">{session.ticket.issueId}</span>
+        <span className="font-mono text-sm">{session.ticket.issueId}</span>
         <span
-          className={`hidden rounded-full px-3.5 text-sm font-semibold leading-8 sm:inline ${STATUS_TONES[taskStatus.tone]}`}
+          className={`hidden rounded-full px-3 text-[13px] font-semibold leading-7 sm:inline ${STATUS_TONES[taskStatus.tone]}`}
         >
           {taskStatus.label}
         </span>
@@ -91,7 +91,7 @@ export default function TopBar({
       </button>
 
       <IconButton label={teamOpen ? 'Hide the team' : 'Show the team'} pressed={teamOpen} onClick={onToggleTeam}>
-        <Users className="size-[22px]" aria-hidden />
+        <Users className="size-5" aria-hidden />
       </IconButton>
 
       <button

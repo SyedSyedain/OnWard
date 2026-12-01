@@ -1466,24 +1466,24 @@
 /* a wide window has room for a bigger bar */
 @media (min-width: 78rem) {
   .nav__bar {
-    min-height: 64px;
+    min-height: 58px;
   }
   .nav .wordmark {
     gap: var(--space-sm);
-    font-size: 1.4375rem;
+    font-size: 1.25rem;
     font-weight: 800;
     letter-spacing: -0.04em;
   }
   .nav .wordmark__mark {
-    width: 36px;
-    height: 36px;
+    width: 31px;
+    height: 31px;
   }
   .nav__links a {
     padding-block: var(--space-xs);
     font-size: 0.9375rem;
   }
   .nav .key {
-    min-height: 48px;
+    min-height: 44px;
     font-size: 0.9375rem;
   }
 }

@@ -17,10 +17,10 @@ export default function AppBar({ session, note, children }) {
         <HomeLink />
         {session && (
           <>
-            <span className="hidden h-10 w-px bg-ink-3 sm:block" aria-hidden />
+            <span className="hidden h-8 w-px bg-ink-3 sm:block" aria-hidden />
             <p className="hidden min-w-0 flex-col leading-tight sm:flex">
-              <span className="truncate text-lg font-semibold">{session.simulationName}</span>
-              <span className="truncate text-sm text-paper-3/70">{role}</span>
+              <span className="truncate text-base font-semibold">{session.simulationName}</span>
+              <span className="truncate text-[13px] text-paper-3/70">{role}</span>
             </p>
           </>
         )}
