@@ -128,15 +128,19 @@ function Codespace({ session, onSessionChange }) {
     markersBound.current = true;
     const collect = () =>
       setMarkers(
-        monaco.editor.getModelMarkers({}).map((marker) => ({
-          id: `${marker.resource.path}:${marker.startLineNumber}:${marker.startColumn}:${marker.message}`,
-          path: marker.resource.path.replace(/^\//, ''),
-          line: marker.startLineNumber,
-          column: marker.startColumn,
-          message: marker.message,
-          severity: marker.severity >= monaco.MarkerSeverity.Error ? 'error' : 'warning',
-          source: 'editor',
-        })),
+        monaco.editor
+          .getModelMarkers({})
+          // Hints and notes are advice, not problems.
+          .filter((marker) => marker.severity >= monaco.MarkerSeverity.Warning)
+          .map((marker) => ({
+            id: `${marker.resource.path}:${marker.startLineNumber}:${marker.startColumn}:${marker.message}`,
+            path: marker.resource.path.replace(/^\//, ''),
+            line: marker.startLineNumber,
+            column: marker.startColumn,
+            message: marker.message,
+            severity: marker.severity >= monaco.MarkerSeverity.Error ? 'error' : 'warning',
+            source: 'editor',
+          })),
       );
     monaco.editor.onDidChangeMarkers(collect);
     collect();

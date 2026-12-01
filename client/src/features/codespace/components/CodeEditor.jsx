@@ -44,7 +44,8 @@ export default function CodeEditor({ path, value, wordWrap, simple = false, onCh
     monaco.editor.defineTheme('onward', THEME);
     const { javascriptDefaults, typescriptDefaults, JsxEmit, ScriptTarget } = monaco.languages.typescript;
     for (const defaults of [javascriptDefaults, typescriptDefaults]) {
-      defaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false });
+      // No hints either (unused names and the like): on code the student did not write they read as faults.
+      defaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false, noSuggestionDiagnostics: true });
       defaults.setCompilerOptions({ ...defaults.getCompilerOptions(), jsx: JsxEmit.Preserve, target: ScriptTarget.ESNext, allowNonTsExtensions: true });
     }
   }
