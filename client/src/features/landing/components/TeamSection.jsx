@@ -1,20 +1,20 @@
-import { Check, EyeOff, RotateCcw } from 'lucide-react';
+import { Check, ClipboardList, EyeOff, Lightbulb, RotateCcw, SearchCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HINT_LIMIT, SECTION_NOTES, TEAM } from '../content.js';
-import { prefersReducedMotion } from '../hooks/useInView.js';
+import { prefersReducedMotion, useInView } from '../hooks/useInView.js';
 import SectionHead from './SectionHead.jsx';
 
 const TYPING_MS = 900;
+const READ_MS = 700;
+const ICONS = { manager: ClipboardList, teammate: Lightbulb, reviewer: SearchCheck };
 
 /**
- * The AI team as something to try: pick a colleague on the left (in the order
- * you meet them), then tap a question in their chat to see how they answer.
+ * The AI team as three doors in the order you meet them. The open one shows
+ * what that colleague does beside a chat to try; the others wait at its side.
  */
 export default function TeamSection() {
   const [activeId, setActiveId] = useState(TEAM[0].id);
-  const tabRefs = useRef({});
-  const active = TEAM.find((member) => member.id === activeId);
-  const chat = useChat(active);
+  const doorRefs = useRef({});
 
   function handleKeyDown(event, index) {
     const offset = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
@@ -22,185 +22,187 @@ export default function TeamSection() {
     event.preventDefault();
     const next = TEAM[(index + offset + TEAM.length) % TEAM.length];
     setActiveId(next.id);
-    tabRefs.current[next.id]?.focus();
+    doorRefs.current[next.id]?.focus();
   }
 
   return (
     <section id="team" className="section">
       <div className="container">
-        <SectionHead
-          title={'A manager, a teammate,\na reviewer.'}
-          note={SECTION_NOTES.team}
-        />
+        <SectionHead title={'A manager, a teammate,\na reviewer.'} note={SECTION_NOTES.team} />
 
-        <div className="crew" data-reveal>
-          <div className="crew__side">
-            <div role="tablist" aria-label="Your AI colleagues" aria-orientation="vertical" className="crew__list">
-              {TEAM.map((member, index) => (
-                <button
-                  key={member.id}
-                  ref={(element) => (tabRefs.current[member.id] = element)}
-                  type="button"
-                  role="tab"
-                  id={`crew-${member.id}`}
-                  aria-selected={member.id === activeId}
-                  aria-controls="crew-chat"
-                  tabIndex={member.id === activeId ? 0 : -1}
-                  className="crew__item"
-                  onClick={() => setActiveId(member.id)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                >
-                  <span className="avatar avatar--lg" aria-hidden="true">
-                    {member.name[0]}
-                  </span>
-                  <span className="crew__text">
-                    <span className="crew__when">{member.when}</span>
-                    <span className="crew__name">{member.name}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div key={active.id} className="crew__card">
-              <p className="crew__card-title">What the {active.name.toLowerCase()} does</p>
-              <ul className="crew__does">
-                {active.does.map((item, index) => (
-                  <li key={item} style={{ '--k': index }}>
-                    <Check aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="crew__blind">
-                <EyeOff aria-hidden="true" />
-                Can’t see {active.cantSee}.
-              </p>
-            </div>
-          </div>
-
-          <div id="crew-chat" role="tabpanel" aria-labelledby={`crew-${active.id}`} className="chatwin">
-            <header className="chatwin__head">
-              <span className="avatar" aria-hidden="true">
-                {active.name[0]}
-              </span>
-              <span className="chatwin__who">
-                <span className="chatwin__name">{active.name}</span>
-                <span className="chatwin__role">{active.role}</span>
-              </span>
-              {active.id === 'teammate' && <HintMeter used={chat.hints} />}
-            </header>
-
-            <ol className="chatwin__body" ref={chat.bodyRef} aria-live="polite" data-lenis-prevent>
-              {chat.messages.map((message, index) => (
-                <li key={`${active.id}-${index}`} className="bubble" data-from={message.from}>
-                  {message.text}
-                </li>
-              ))}
-              {chat.typing && (
-                <li className="bubble bubble--typing" aria-label={`${active.name} is typing`}>
-                  <span />
-                  <span />
-                  <span />
-                </li>
-              )}
-            </ol>
-
-            <footer className="chatwin__foot">
-              {chat.remaining.length > 0 ? (
-                <>
-                  <p className="chatwin__try">Tap a question.</p>
-                  <div
-                    className="chatwin__prompts"
-                    role="group"
-                    aria-label={`Questions to ask the ${active.name.toLowerCase()}`}
+        <div className="doors" data-reveal>
+          {TEAM.map((member, index) => {
+            const open = member.id === activeId;
+            const Icon = ICONS[member.id];
+            return (
+              <article key={member.id} className="door" data-open={open}>
+                <div className="door__side">
+                  <button
+                    ref={(element) => (doorRefs.current[member.id] = element)}
+                    type="button"
+                    id={`door-${member.id}`}
+                    aria-expanded={open}
+                    aria-controls={`room-${member.id}`}
+                    className="door__button"
+                    onClick={() => setActiveId(member.id)}
+                    onKeyDown={(event) => handleKeyDown(event, index)}
                   >
-                    {chat.remaining.map((prompt) => (
-                      <button
-                        key={prompt.q}
-                        type="button"
-                        className="prompt"
-                        disabled={chat.typing}
-                        onClick={() => chat.ask(prompt)}
-                      >
-                        {prompt.q}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <button type="button" className="text-button" onClick={chat.reset}>
-                  <RotateCcw aria-hidden="true" />
-                  Start over
-                </button>
-              )}
-            </footer>
-          </div>
+                    <span className="door__face" aria-hidden="true">
+                      <Icon />
+                    </span>
+                    <span className="door__text">
+                      <span className="door__when">{member.when}</span>
+                      <span className="door__name">{member.name}</span>
+                    </span>
+                  </button>
+                  {open && <Duties member={member} />}
+                </div>
+                <div id={`room-${member.id}`} role="region" aria-labelledby={`door-${member.id}`} className="door__room" hidden={!open}>
+                  {open && <Chat member={member} Icon={Icon} />}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
+function Duties({ member }) {
+  return (
+    <div className="duties">
+      <ul className="duties__list">
+        {member.does.map((item, index) => (
+          <li key={item} style={{ '--k': index }}>
+            <Check aria-hidden="true" />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p className="duties__blind">
+        <EyeOff aria-hidden="true" />
+        Can’t see {member.cantSee}.
+      </p>
+    </div>
+  );
+}
+
+function Chat({ member, Icon }) {
+  const [viewRef, inView] = useInView();
+  const chat = useChat(member, inView);
+
+  return (
+    <div className="talk" ref={viewRef}>
+      <header className="talk__head">
+        <span className="talk__online" aria-hidden="true" />
+        <span className="talk__role">{member.role}</span>
+        {member.id === 'teammate' && <HintMeter used={chat.hints} />}
+      </header>
+
+      <ol className="talk__body" ref={chat.bodyRef} aria-live="polite" data-lenis-prevent>
+        {chat.messages.map((message, index) => (
+          <li key={index} className="say" data-from={message.from}>
+            {message.from === 'them' && <Face Icon={Icon} />}
+            <span className="say__text">{message.text}</span>
+          </li>
+        ))}
+        {chat.typing && (
+          <li className="say" data-from="them" aria-label={`${member.name} is typing`}>
+            <Face Icon={Icon} />
+            <span className="say__text say__text--typing">
+              <i />
+              <i />
+              <i />
+            </span>
+          </li>
+        )}
+      </ol>
+
+      <footer className="talk__foot">
+        {chat.remaining.length > 0 ? (
+          <div className="talk__prompts" role="group" aria-label={`Questions to ask the ${member.name.toLowerCase()}`}>
+            <span className="talk__try">Ask:</span>
+            {chat.remaining.map((prompt) => (
+              <button key={prompt.q} type="button" className="prompt" disabled={chat.typing} onClick={() => chat.ask(prompt)}>
+                {prompt.q}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button type="button" className="prompt" disabled={chat.typing} onClick={chat.reset}>
+            <RotateCcw aria-hidden="true" />
+            Start over
+          </button>
+        )}
+      </footer>
+    </div>
+  );
+}
+
+function Face({ Icon }) {
+  return (
+    <span className="say__face" aria-hidden="true">
+      <Icon />
+    </span>
+  );
+}
+
 /**
- * One colleague's conversation. It opens with their intro line; each question
- * you tap is added, followed by a short typing pause and their answer.
- * Switching colleagues starts a fresh conversation.
+ * One colleague's conversation. Once on screen it plays the intro and the first
+ * question by itself, so the chat is never empty; the rest are yours to tap.
  */
-function useChat(member) {
-  const [messages, setMessages] = useState([{ from: 'them', text: member.intro }]);
+function useChat(member, started) {
+  const [messages, setMessages] = useState([]);
   const [asked, setAsked] = useState([]);
   const [typing, setTyping] = useState(false);
   const timers = useRef([]);
   const bodyRef = useRef(null);
-  const firstRender = useRef(true);
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
+  const later = (run, ms) => timers.current.push(setTimeout(run, ms));
 
-  const reply = useCallback((text) => {
-    if (prefersReducedMotion()) {
+  const reply = useCallback((text, then) => {
+    const land = () => {
+      setTyping(false);
       setMessages((current) => [...current, { from: 'them', text }]);
-      return;
-    }
+      then?.();
+    };
+    if (prefersReducedMotion()) return land();
     setTyping(true);
-    timers.current.push(
-      setTimeout(() => {
-        setTyping(false);
-        setMessages((current) => [...current, { from: 'them', text }]);
-      }, TYPING_MS),
-    );
+    later(land, TYPING_MS);
   }, []);
+
+  const ask = useCallback(
+    (prompt) => {
+      clearTimers();
+      setAsked((current) => [...current, prompt.q]);
+      setMessages((current) => [...current, { from: 'you', text: prompt.q }]);
+      reply(prompt.a);
+    },
+    [reply],
+  );
 
   const reset = useCallback(() => {
     clearTimers();
     setAsked([]);
     setMessages([]);
-    reply(member.intro);
-  }, [member, reply]);
+    const first = () => ask(member.prompts[0]);
+    reply(member.intro, () => (prefersReducedMotion() ? first() : later(first, READ_MS)));
+  }, [member, reply, ask]);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return undefined;
-    }
-    reset();
+    if (started) reset();
     return clearTimers;
-  }, [member, reset]);
-
-  useEffect(() => clearTimers, []);
+  }, [started, reset]);
 
   useEffect(() => {
     const body = bodyRef.current;
     if (body) body.scrollTop = body.scrollHeight;
   }, [messages, typing]);
-
-  function ask(prompt) {
-    setAsked((current) => [...current, prompt.q]);
-    setMessages((current) => [...current, { from: 'you', text: prompt.q }]);
-    reply(prompt.a);
-  }
 
   const hints = member.prompts.filter((prompt) => prompt.hint && asked.includes(prompt.q)).length;
   const remaining = member.prompts.filter((prompt) => !asked.includes(prompt.q));
@@ -210,7 +212,7 @@ function useChat(member) {
 
 function HintMeter({ used }) {
   return (
-    <p className="hints chatwin__hints">
+    <p className="hints talk__hints">
       Hints
       <span className="hints__bar" aria-hidden="true">
         {Array.from({ length: HINT_LIMIT }, (_, index) => (

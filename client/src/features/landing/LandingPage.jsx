@@ -16,6 +16,7 @@ import { prefersReducedMotion } from './hooks/useInView.js';
 import { useSmoothScroll } from './hooks/useSmoothScroll.js';
 import './styles/landing.css';
 import './styles/visuals.css';
+import './styles/team.css';
 
 // The intro plays once per page load. Moving between pages inside the app and
 // coming back here does not replay it; a fresh load of the site does.

@@ -1,0 +1,389 @@
+/* ── team: three doors; the open one slides wide and shows its room ── */
+#team .shead {
+  margin-bottom: var(--space-xl);
+}
+.doors {
+  --door-shut: clamp(140px, 14.5vw, 208px);
+  display: flex;
+  gap: var(--space-sm);
+  height: 480px;
+}
+.door {
+  position: relative;
+  display: flex;
+  flex: 0 1 var(--door-shut);
+  min-width: 0;
+  border-radius: 18px;
+  background: var(--color-paper-2);
+  box-shadow: 0 0 0 1px var(--color-rule);
+  overflow: hidden;
+  transition:
+    flex-grow 720ms var(--ease-out),
+    background-color var(--dur-long) var(--ease-out),
+    box-shadow var(--dur-long) var(--ease-out);
+}
+.door[data-open='true'] {
+  flex-grow: 1;
+  background: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+.door[data-open='false']:hover {
+  box-shadow: 0 0 0 1px var(--color-ink), var(--shadow-card);
+}
+
+.door__side {
+  display: flex;
+  flex: 0 0 var(--door-shut);
+  flex-direction: column;
+  min-width: 0;
+  color: var(--color-ink);
+  transition: color var(--dur-short) var(--ease-out);
+}
+.door[data-open='true'] .door__side {
+  flex-basis: clamp(230px, 21vw, 300px);
+  color: var(--color-paper-2);
+}
+.door__button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--space-lg);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.door[data-open='true'] .door__button {
+  gap: var(--space-lg);
+  padding-bottom: var(--space-sm);
+  cursor: default;
+}
+/* the whole shut door answers, and the ring stays inside its rounded edge */
+.door__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -6px;
+  border-radius: 18px;
+}
+.door__face {
+  display: grid;
+  place-items: center;
+  width: calc(var(--door-shut) - 2 * var(--space-lg));
+  height: 336px;
+  border-radius: 22px;
+  background: var(--color-paper-3);
+  transition:
+    width 560ms var(--ease-out),
+    height 560ms var(--ease-out),
+    background-color var(--dur-long) var(--ease-out),
+    color var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+}
+.door__face svg {
+  width: 64px;
+  height: 64px;
+  stroke-width: 1.25;
+  transition:
+    width 560ms var(--ease-out),
+    height 560ms var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+}
+/* a shut door's tall tile folds into a small badge as the door opens */
+.door[data-open='true'] .door__face {
+  width: 72px;
+  height: 72px;
+}
+.door[data-open='true'] .door__face svg {
+  width: 32px;
+  height: 32px;
+}
+.door[data-open='false']:hover .door__face svg {
+  transform: rotate(-8deg) scale(1.12);
+}
+.door[data-open='true'] .door__face,
+.door:hover .door__face {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.door__text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.door__when {
+  font-size: var(--text-sm);
+  opacity: 0.72;
+}
+.door__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.1vw, var(--text-2xl));
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.landing .duties {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-2xs) var(--space-lg) var(--space-lg);
+}
+.landing .duties__list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.duties__list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.duties__list svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+  stroke-width: 2.5;
+}
+.duties__blind {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid color-mix(in oklab, var(--color-paper-2) 22%, transparent);
+  color: var(--color-rule);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.duties__blind svg {
+  width: 16px;
+  height: 16px;
+}
+
+.door__room {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+}
+.door__room[hidden] {
+  display: none;
+}
+.talk {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+.talk__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 52px;
+  padding-inline: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.talk__online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-green);
+}
+.talk .talk__hints {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+/* messages sit at the bottom, like any chat; the first one's auto margin does it without cutting off scroll */
+.landing .talk__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-lg);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.landing .talk__body > :first-child {
+  margin-top: auto;
+}
+.say {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  max-width: 84%;
+}
+.say[data-from='you'] {
+  align-self: flex-end;
+}
+.say__face {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.say__face svg {
+  width: 17px;
+  height: 17px;
+}
+.say__text {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--color-paper-2);
+  box-shadow: 0 0 0 1px var(--color-rule);
+  line-height: 1.45;
+}
+.say[data-from='you'] .say__text {
+  border-radius: 16px 16px 4px 16px;
+  background: var(--color-ink);
+  box-shadow: none;
+  color: var(--color-paper-2);
+}
+.say__text--typing {
+  display: flex;
+  gap: var(--space-2xs);
+  padding-block: var(--space-md);
+}
+.say__text--typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-muted);
+}
+
+.talk__foot {
+  padding: 0 var(--space-lg) var(--space-lg);
+}
+.talk__prompts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.talk__try {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-2xs) var(--space-md);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: 22px;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+.prompt svg {
+  width: 16px;
+  height: 16px;
+}
+.prompt:hover:not(:disabled) {
+  background: var(--color-accent);
+  transform: translateY(-2px);
+}
+.prompt:disabled {
+  border-color: var(--color-rule);
+  color: var(--color-muted);
+  cursor: default;
+}
+.prompt:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .talk {
+    animation: room-in 560ms var(--ease-out) 160ms both;
+  }
+  .duties__list li,
+  .duties__blind {
+    animation: settle 480ms var(--ease-out) both;
+    animation-delay: calc(220ms + var(--k, 3) * 90ms);
+  }
+  .say {
+    animation: say-in 380ms var(--ease-out) both;
+    transform-origin: 0 100%;
+  }
+  .say[data-from='you'] {
+    transform-origin: 100% 100%;
+  }
+  .say__text--typing i {
+    animation: typing 1000ms var(--ease-in-out) infinite;
+  }
+  .say__text--typing i:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .say__text--typing i:nth-child(3) {
+    animation-delay: 300ms;
+  }
+}
+@keyframes room-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes say-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .door__face,
+  .door__face svg,
+  .prompt {
+    transition: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .doors {
+    flex-direction: column;
+    height: auto;
+  }
+  .door {
+    flex: none;
+  }
+  .door,
+  .door[data-open='true'] .door__room {
+    flex-direction: column;
+    padding: 0;
+  }
+  .door__button {
+    gap: var(--space-md);
+  }
+  .door__face,
+  .door[data-open='true'] .door__face {
+    width: 72px;
+    height: 72px;
+  }
+  .door[data-open='true'] .door__room {
+    height: 380px;
+    padding: var(--space-sm);
+  }
+}
