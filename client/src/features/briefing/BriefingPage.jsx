@@ -43,7 +43,7 @@ export default function BriefingPage() {
       className={`bar-button bar-button--primary font-ui ${className}`}
     >
       {label}
-      {starting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ArrowRight className="size-4" aria-hidden />}
+      {starting ? <Loader2 className="animate-spin" aria-hidden /> : <ArrowRight aria-hidden />}
     </button>
   );
 

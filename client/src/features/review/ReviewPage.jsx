@@ -46,16 +46,16 @@ export default function ReviewPage() {
     <div className="min-h-dvh bg-paper font-ui text-ink lg:flex lg:h-dvh lg:flex-col">
       <AppBar session={session}>
         <button type="button" onClick={() => window.print()} className={barButton} aria-label="Save scorecard as PDF">
-          <Download className="size-4" aria-hidden /> <span className="hidden md:inline">PDF</span>
+          <Download aria-hidden /> <span className="hidden md:inline">PDF</span>
         </button>
         <Link to="/?start" className={`${barButton} max-sm:hidden`}>
-          <RotateCcw className="size-4" aria-hidden /> Another ticket
+          <RotateCcw aria-hidden /> Another ticket
         </Link>
         <Link
           to={`/records/${recordId}`}
           className="bar-button bar-button--primary"
         >
-          <Award className="size-4" aria-hidden /> Work record
+          <Award aria-hidden /> Work record
         </Link>
       </AppBar>
 
