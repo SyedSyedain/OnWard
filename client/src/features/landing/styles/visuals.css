@@ -1343,7 +1343,7 @@
 /* ── how it works: the five stops on a turning ring ── */
 .orbit {
   position: relative;
-  height: 350px;
+  height: 410px;
   overflow: hidden;
   outline: none;
   cursor: grab;
@@ -1436,4 +1436,29 @@
 .stop--card:hover .stop__visual {
   transform: none;
   box-shadow: 0 0 0 1px var(--color-rule);
+}
+
+/* inside a ring card everything is a size up, so it reads from a distance */
+.stop--card {
+  padding: var(--space-lg);
+}
+.stop--card .stop__title {
+  font-size: var(--text-xl);
+}
+.stop--card .stop__line {
+  max-width: none;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+}
+.stop--card .stop__node {
+  width: 42px;
+  height: 42px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.stop--card .stop__visual {
+  height: 190px;
+}
+.stop--card .mini {
+  zoom: 1.25;
 }

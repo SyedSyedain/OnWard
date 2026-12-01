@@ -28,6 +28,9 @@ export default function FlowSection() {
           <CircularCarousel
             items={FLOW}
             label="The five stops of a simulation"
+            cardWidth={350}
+            cardHeight={338}
+            gap={30}
             renderItem={(stop, index) => (
               <article className="stop stop--card is-revealed">
                 <header className="stop__head">

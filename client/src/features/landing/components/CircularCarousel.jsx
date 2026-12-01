@@ -18,10 +18,10 @@ const INTRO_MS = 1400;
 const MOMENTUM = 0.6;
 const PARALLAX = 0.3;
 const STRETCH = 0.5;
-const DEPTH_FADE = 0.7;
+const DEPTH_FADE = 0.4;
 const TO_RAD = Math.PI / 180;
 /** A short list goes round more than once, so the ring is never half empty. */
-const MIN_CARDS = 15;
+const MIN_CARDS = 10;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const wrap = (degrees) => ((((degrees + 180) % 360) + 360) % 360) - 180;
