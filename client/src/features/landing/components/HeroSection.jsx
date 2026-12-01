@@ -2,6 +2,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { DEMO_CHECKS, HERO_STEPS } from '../content.js';
 import { FINAL_STEP, phaseOf, useBenchDemo } from '../hooks/useBenchDemo.js';
 import BenchDemo from './BenchDemo.jsx';
+import FlowPaths from './FlowPaths.jsx';
 
 const HEADLINE = ['Do the job', 'before you', 'get it.'];
 /** How long each guide step stays live in the demo, so its fill ends as the next step starts. */
@@ -11,7 +12,8 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
   const demo = useBenchDemo({ ready });
 
   return (
-    <section id="top" className="hero">
+    <section id="top" className="hero" onPointerMove={tilt} onPointerLeave={level}>
+      <FlowPaths className="hero__paths" />
       <div className="container hero__grid">
         <div className="hero__copy">
           <h1 className="headline">
@@ -20,6 +22,9 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
                 <span>{line}</span>
               </span>
             ))}
+            <svg className="headline__swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M4 16 C 60 4, 120 22, 170 11 S 260 6, 296 14" pathLength="1" />
+            </svg>
           </h1>
           <p className="lead settle" style={{ '--i': 4 }}>
             Fix a real ticket in a real codebase. Tests decide.
@@ -42,6 +47,20 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
       </div>
     </section>
   );
+}
+
+/** The demo leans a little towards the pointer, as if it were a card on a desk. */
+function tilt(event) {
+  const box = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width - 0.5;
+  const y = (event.clientY - box.top) / box.height - 0.5;
+  event.currentTarget.style.setProperty('--tilt-x', `${(-y * 7).toFixed(2)}deg`);
+  event.currentTarget.style.setProperty('--tilt-y', `${(x * 9).toFixed(2)}deg`);
+}
+
+function level(event) {
+  event.currentTarget.style.setProperty('--tilt-x', '0deg');
+  event.currentTarget.style.setProperty('--tilt-y', '0deg');
 }
 
 /**

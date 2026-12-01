@@ -111,7 +111,7 @@ export const HINT_LIMIT = 4;
 
 /** Voice and VS Code, each with one line. */
 export const TOOLS = {
-  voice: { title: 'Speak, and they answer aloud', line: 'Use the microphone with your manager and teammates.' },
+  voice: { title: 'Speak, and they answer aloud', line: 'Use the microphone with your manager and teammates. Their voices come from ElevenLabs.' },
   editor: { title: 'Open in VS Code', line: 'One click opens the ticket. Every save comes back to OnWard.' },
 };
 
@@ -192,6 +192,9 @@ export const TICKETS = [
   { id: 'SS-102', area: 'Shopping cart', difficulty: 'medium', label: 'Medium' },
   { id: 'SS-103', area: 'Checkout and inventory', difficulty: 'hard', label: 'Hard' },
 ];
+
+/** The line that runs along the bottom of the page. */
+export const MARQUEE = ['Read the ticket', 'Fix the code', 'Ask the team', 'Pass the checks', 'Earn the record'];
 
 export const FOOTER_COLUMNS = [
   {

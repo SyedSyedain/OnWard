@@ -1,6 +1,7 @@
 import { Check, Mic, Volume2 } from 'lucide-react';
 import { SECTION_NOTES, TOOLS } from '../content.js';
 import { followPointer } from '../hooks/useCountUp.js';
+import { ElevenLabsMark, VsCodeMark } from './BrandMarks.jsx';
 import SectionHead from './SectionHead.jsx';
 
 const WAVE = [34, 58, 82, 46, 96, 62, 38, 74, 100, 54, 30, 68, 88, 42, 60, 78, 36, 52];
@@ -28,9 +29,15 @@ export default function ToolsSection() {
                 <span className="voice__reply">
                   <Volume2 /> Manager is speaking
                 </span>
+                <span className="voice__by">
+                  Voices by <ElevenLabsMark /> ElevenLabs
+                </span>
               </div>
             </div>
-            <h3 className="tool__title">{TOOLS.voice.title}</h3>
+            <h3 className="tool__title">
+              <ElevenLabsMark className="tool__mark tool__mark--ink" />
+              {TOOLS.voice.title}
+            </h3>
             <p className="tool__line">{TOOLS.voice.line}</p>
           </li>
 
@@ -39,8 +46,8 @@ export default function ToolsSection() {
               <div className="sync">
                 <div className="win sync__editor">
                   <div className="win__bar">
-                    <span className="win__dots" />
-                    <span className="win__label num">VS Code</span>
+                    <VsCodeMark className="sync__mark" />
+                    <span className="win__label">Visual Studio Code</span>
                   </div>
                   <div className="sync__code">
                     {EDITOR_LINES.map((width, index) => (
@@ -59,7 +66,10 @@ export default function ToolsSection() {
                 </span>
               </div>
             </div>
-            <h3 className="tool__title">{TOOLS.editor.title}</h3>
+            <h3 className="tool__title">
+              <VsCodeMark className="tool__mark" />
+              {TOOLS.editor.title}
+            </h3>
             <p className="tool__line">{TOOLS.editor.line}</p>
           </li>
         </ul>

@@ -1,9 +1,11 @@
-import { TICKETS } from '../content.js';
+import { MARQUEE, TICKETS } from '../content.js';
+import FlowPaths from './FlowPaths.jsx';
 
 /** The close: the three real tickets, fanned. Picking one opens the start form at that difficulty. */
 export default function ClosingSection({ onStart }) {
   return (
     <section className="closing">
+      <FlowPaths className="closing__paths" />
       <div className="container closing__inner">
         <div className="closing__copy" data-reveal>
           <h2>Your first ticket is waiting.</h2>
@@ -30,6 +32,21 @@ export default function ClosingSection({ onStart }) {
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* The whole product in one line, running past for as long as you look. */}
+      <div className="band" aria-hidden="true">
+        <div className="band__run">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="band__set">
+              {MARQUEE.map((word) => (
+                <span key={word} className="band__word">
+                  {word}
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );
