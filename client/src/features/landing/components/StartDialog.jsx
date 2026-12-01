@@ -113,6 +113,7 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
     <dialog
       ref={dialogRef}
       className="dialog"
+      data-lenis-prevent
       aria-labelledby="start-title"
       onClose={onClose}
       onClick={(event) => event.target === dialogRef.current && onClose()}

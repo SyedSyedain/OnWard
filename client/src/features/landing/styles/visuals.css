@@ -1237,3 +1237,40 @@
     translate: 0 3px;
   }
 }
+
+/* ── start form: it always fits the window; a long form scrolls inside and the button stays in reach ── */
+.dialog {
+  width: min(520px, calc(100% - 2 * var(--space-md)));
+  max-height: calc(100dvh - 2 * var(--space-md));
+  overflow: hidden;
+}
+.dialog[open] {
+  display: flex;
+}
+.dialog__body {
+  flex: 1;
+  min-height: 0;
+  gap: var(--space-md);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dialog__body > .key--wide {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-base);
+  /* paper above and below it hides the form scrolling past */
+  box-shadow:
+    0 var(--space-lg) 0 0 var(--color-paper-2),
+    0 calc(var(--space-lg) * -1) var(--space-md) calc(var(--space-sm) * -1) var(--color-paper-2);
+}
+/* While nothing can be started the button fades by colour, not by see-through, so the form never shows through it. */
+.dialog__body > .key--wide:disabled {
+  opacity: 1;
+  border-color: transparent;
+  background: color-mix(in oklab, var(--color-accent) 40%, var(--color-paper-2));
+  color: var(--color-muted);
+}
+/* two choices share the row evenly */
+.segmented:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
