@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { openSignIn } from '../../../lib/account.js';
-import { useProfile } from '../../../lib/profile.js';
-import { pathForSession } from '../../../lib/sessionRoutes.js';
 import { NAV_LINKS } from '../content.js';
 import Mark from '../../../components/brand/Mark.jsx';
 
-/** A small floating pill, fixed so it travels with the scroll. Its shadow deepens once the page scrolls. */
-export default function LandingNav({ onStart, returnPoint, inert }) {
-  const { user } = useProfile();
-  const resume = resumeLink(returnPoint);
+/** Two small floating pills, fixed so they travel with the scroll: the sections in the middle, the student's pages on the right. */
+export default function LandingNav({ inert }) {
   const [raised, setRaised] = useState(false);
   const [activeId, setActiveId] = useState(null);
 
@@ -34,54 +29,38 @@ export default function LandingNav({ onStart, returnPoint, inert }) {
   }, []);
 
   return (
-    <header className={`nav ${raised ? 'is-raised' : ''}`} inert={inert}>
-      <div className="nav__bar">
-        <a href="#top" className="wordmark" aria-label="OnWard, back to top">
-          <LandingMark />
-          OnWard
-        </a>
-        <nav aria-label="Sections" className="nav__links">
-          {NAV_LINKS.map((link) => (
-            <a key={link.id} href={`#${link.id}`} aria-current={activeId === link.id ? 'true' : undefined}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        {user && (
-          <Link to="/tasks" className="key key--small nav__resume nav__tasks">
+    <>
+      <header className={`nav ${raised ? 'is-raised' : ''}`} inert={inert}>
+        <div className="nav__bar nav__bar--links">
+          <a href="#top" className="wordmark" aria-label="OnWard, back to top">
+            <LandingMark />
+            OnWard
+          </a>
+          <nav aria-label="Sections" className="nav__links">
+            {NAV_LINKS.map((link) => (
+              <a key={link.id} href={`#${link.id}`} aria-current={activeId === link.id ? 'true' : undefined}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+      {/* The student's own pages sit apart, in the top right corner. */}
+      <nav className={`nav nav--side ${raised ? 'is-raised' : ''}`} aria-label="Your pages" inert={inert}>
+        <div className="nav__bar nav__bar--side">
+          <Link to="/tasks" className="key key--small nav__resume">
             My tasks
           </Link>
-        )}
-        {!user && resume && (
-          <Link to={resume.to} className="key key--small nav__resume" aria-label={`Continue ${resume.ticket}`}>
-            Continue<span className="nav__ticket">{resume.ticket}</span>
+          <Link to="/profile" className="key key--small nav__resume">
+            Profile
           </Link>
-        )}
-        <Link to="/profile" className="key key--small nav__resume">
-          Profile
-        </Link>
-        {!user && (
-          <button type="button" className="key key--small nav__resume nav__signin" onClick={() => openSignIn('/tasks')}>
-            Sign in
-          </button>
-        )}
-        <button type="button" className="key key--small key--primary" onClick={onStart}>
-          Start
-        </button>
-      </div>
-    </header>
+        </div>
+      </nav>
+    </>
   );
 }
 
 /** The OnWard mark, styled for the landing page. */
 export function LandingMark() {
   return <Mark className="wordmark__mark" ringClassName="mark__ring" arrowClassName="mark__arrow" />;
-}
-
-/** Where a returning visitor left off: their unfinished ticket, if any. */
-function resumeLink(returnPoint) {
-  if (returnPoint?.active) {
-    return { to: pathForSession(returnPoint.active), ticket: returnPoint.active.issueId };
-  }
-  return null;
 }

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { readReturnPoint } from '../../lib/lastSession.js';
 import ClosingSection from './components/ClosingSection.jsx';
 import FlowSection from './components/FlowSection.jsx';
 import HeroSection from './components/HeroSection.jsx';
@@ -11,10 +10,12 @@ import RecordSection from './components/RecordSection.jsx';
 import RolesSection from './components/RolesSection.jsx';
 import StartDialog from './components/StartDialog.jsx';
 import TeamSection from './components/TeamSection.jsx';
+import ToolsSection from './components/ToolsSection.jsx';
 import { useReveal } from './hooks/useReveal.js';
 import { prefersReducedMotion } from './hooks/useInView.js';
 import { useSmoothScroll } from './hooks/useSmoothScroll.js';
 import './styles/landing.css';
+import './styles/visuals.css';
 
 // The intro plays once per page load. Moving between pages inside the app and
 // coming back here does not replay it; a fresh load of the site does.
@@ -36,7 +37,6 @@ export default function LandingPage() {
     roleId: undefined,
     source: new URLSearchParams(window.location.search).get('start') === 'open-source' ? 'open-source' : 'onward',
   }));
-  const [returnPoint] = useState(readReturnPoint);
   const openStart = (difficulty = 'easy', roleId, source = 'onward') => setStart({ open: true, difficulty, roleId, source });
   // 'playing' while the intro covers the page, 'done' once it has opened, null when skipped entirely.
   const [intro, setIntro] = useState(() => (shouldPlayIntro() ? 'playing' : null));
@@ -56,7 +56,7 @@ export default function LandingPage() {
   return (
     <div ref={rootRef} className="landing" data-js-intro={intro ?? undefined}>
       {playing && <IntroSplash onDone={() => setIntro('done')} />}
-      <LandingNav onStart={() => openStart()} returnPoint={returnPoint} inert={playing} />
+      <LandingNav inert={playing} />
       <main inert={playing}>
         <HeroSection
           onStart={() => openStart()}
@@ -65,6 +65,7 @@ export default function LandingPage() {
         />
         <FlowSection />
         <TeamSection />
+        <ToolsSection />
         <RolesSection onStart={openStart} />
         <OpenSourceSection onStart={(difficulty) => openStart(difficulty, undefined, 'open-source')} />
         <RecordSection />

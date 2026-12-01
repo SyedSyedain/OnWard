@@ -1,5 +1,7 @@
-import { Check, ChartColumn, PanelsTopLeft, Rocket, Server } from 'lucide-react';
+import { ArrowRight, ChartColumn, Check, PanelsTopLeft, Rocket, Server } from 'lucide-react';
+import { useState } from 'react';
 import { ROLES, SECTION_NOTES } from '../content.js';
+import { followPointer } from '../hooks/useCountUp.js';
 import SectionHead from './SectionHead.jsx';
 
 const ROLE_ICONS = {
@@ -10,103 +12,158 @@ const ROLE_ICONS = {
 };
 
 const BAR_HEIGHTS = [38, 62, 48, 80, 56, 92];
-const PIPELINE = [
-  { id: 'build', label: 'Build', done: true },
-  { id: 'test', label: 'Test', done: true },
-  { id: 'ship', label: 'Deploy', done: false },
-];
+const PIPELINE = ['Build', 'Test', 'Deploy'];
 
-/** The roles you can practise, each with a small picture of the work it involves. */
+/** The roles on the left; on the right, a moving picture of the work the chosen role involves. */
 export default function RolesSection({ onStart }) {
+  const [activeId, setActiveId] = useState(ROLES[0].id);
+  const role = ROLES.find((entry) => entry.id === activeId);
+
   return (
     <section id="roles" className="section">
       <div className="container">
         <SectionHead title="Pick a role to practise." note={SECTION_NOTES.roles} />
 
-        <ul className="rgrid" data-reveal>
-          {ROLES.map((role, index) => (
-            <li key={role.id} style={{ '--i': index }}>
+        <div className="rshow" data-reveal>
+          <ul className="rshow__tabs">
+            {ROLES.map((entry) => {
+              const Icon = ROLE_ICONS[entry.id];
+              return (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    className="rtab"
+                    aria-pressed={entry.id === activeId}
+                    onMouseEnter={() => setActiveId(entry.id)}
+                    onFocus={() => setActiveId(entry.id)}
+                    onClick={() => setActiveId(entry.id)}
+                  >
+                    <span className="rtab__icon">
+                      <Icon aria-hidden="true" />
+                    </span>
+                    <span className="rtab__text">
+                      <span className="rtab__title">{entry.title}</span>
+                      <span className="rtab__line">{entry.line}</span>
+                    </span>
+                    <span className={`chip ${entry.open ? 'chip--green' : ''}`}>{entry.open ? 'Open' : 'Soon'}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="rshow__stage spot" onPointerMove={followPointer}>
+            {/* The key restarts the scene's animation whenever the role changes. */}
+            <div key={role.id} className="rshow__scene" aria-hidden="true">
+              <RoleScene id={role.id} />
+            </div>
+            <div className="rshow__foot">
               {role.open ? (
-                <button type="button" className="rcard" onClick={() => onStart('easy', role.id)}>
-                  <RoleCard role={role} />
-                </button>
+                <>
+                  <ul className="rshow__projects" aria-label={`${role.title} codebases`}>
+                    {role.projects.map((project) => (
+                      <li key={project} className="chip">
+                        {project}
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" className="key key--primary" onClick={() => onStart('easy', role.id)}>
+                    Start as {role.title.toLowerCase()}
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                </>
               ) : (
-                <div className="rcard" aria-disabled="true">
-                  <RoleCard role={role} />
-                </div>
+                <p className="rshow__soon">{role.title} tickets are coming soon.</p>
               )}
-            </li>
-          ))}
-        </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-function RoleCard({ role }) {
-  const Icon = ROLE_ICONS[role.id];
-  return (
-    <>
-      <span className="rcard__scene" aria-hidden="true">
-        <RoleScene id={role.id} />
-      </span>
-      <span className="rcard__body">
-        <span className="rcard__head">
-          <Icon aria-hidden="true" />
-          <span className="rcard__title">{role.title}</span>
-        </span>
-        <span className="rcard__line">{role.line}</span>
-        <span className={`chip ${role.open ? 'chip--green' : ''}`}>{role.open ? 'Open' : 'Soon'}</span>
-      </span>
-    </>
-  );
-}
-
+/** A small window with a bug in it that turns into the fix, again and again. */
 function RoleScene({ id }) {
   switch (id) {
-    case 'backend-developer':
-      return (
-        <span className="scene scene--api num">
-          <span className="api__row">
-            <span className="api__method">POST</span>
-            /cart/items
-          </span>
-          <span className="api__json">{'{ "quantity": 2 }'}</span>
-          <span className="api__row api__row--reply">
-            <span className="chip chip--green">201</span>
-            Created
-          </span>
-        </span>
-      );
     case 'frontend-developer':
       return (
-        <span className="scene scene--ui">
-          <span className="ui__image" />
-          <span className="ui__text">
-            <span className="mini__code" style={{ '--w': '80%' }} />
-            <span className="mini__code" style={{ '--w': '46%' }} />
-          </span>
-          <span className="ui__button">Add to cart</span>
-        </span>
+        <div className="win">
+          <WinBar label="shop.local/cart" />
+          <div className="win__body win__body--ui">
+            <span className="ui__image" />
+            <span className="ui__text">
+              <span className="mini__code" style={{ '--w': '78%' }} />
+              <span className="mini__code" style={{ '--w': '52%' }} />
+              <span className="flip win__value">
+                <span className="is-bug">NaN items</span>
+                <span className="is-fix">2 items</span>
+              </span>
+            </span>
+            <span className="ui__button">Add to cart</span>
+          </div>
+          <Verdict />
+        </div>
+      );
+    case 'backend-developer':
+      return (
+        <div className="win">
+          <WinBar label="api" />
+          <div className="win__body win__body--api num">
+            <span className="api__row">
+              <span className="api__method">POST</span>
+              /cart/items
+            </span>
+            <span className="api__json">{'{ "quantity": 2 }'}</span>
+            <span className="api__row api__row--reply flip">
+              <span className="is-bug">500 Server error</span>
+              <span className="is-fix">201 Created</span>
+            </span>
+          </div>
+          <Verdict />
+        </div>
       );
     case 'data-analyst':
       return (
-        <span className="scene scene--bars">
+        <div className="scene scene--bars scene--big">
           {BAR_HEIGHTS.map((height, index) => (
             <span key={index} style={{ '--h': `${height}%`, '--j': index }} data-peak={index === 5 || undefined} />
           ))}
-        </span>
+        </div>
       );
     default:
       return (
-        <span className="scene scene--pipe">
-          {PIPELINE.map((stage) => (
-            <span key={stage.id} className="pipe__stage" data-done={stage.done || undefined}>
-              <span className="pipe__dot">{stage.done && <Check />}</span>
-              {stage.label}
+        <div className="scene scene--pipe scene--big">
+          {PIPELINE.map((label, index) => (
+            <span key={label} className="pipe__stage" data-done style={{ '--j': index }}>
+              <span className="pipe__dot">
+                <Check />
+              </span>
+              {label}
             </span>
           ))}
-        </span>
+        </div>
       );
   }
+}
+
+function WinBar({ label }) {
+  return (
+    <div className="win__bar">
+      <span className="win__dots" />
+      <span className="win__label num">{label}</span>
+    </div>
+  );
+}
+
+/** The test result under the window: failing while the bug shows, passing once it is fixed. */
+function Verdict() {
+  return (
+    <div className="win__verdict flip">
+      <span className="is-bug">Tests failing</span>
+      <span className="is-fix">
+        <Check /> Tests passing
+      </span>
+    </div>
+  );
 }

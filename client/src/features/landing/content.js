@@ -109,9 +109,15 @@ export const TEAM = [
 
 export const HINT_LIMIT = 4;
 
+/** Voice and VS Code, each with one line. */
+export const TOOLS = {
+  voice: { title: 'Speak, and they answer aloud', line: 'Use the microphone with your manager and teammates.' },
+  editor: { title: 'Open in VS Code', line: 'One click opens the ticket. Every save comes back to OnWard.' },
+};
+
 export const ROLES = [
-  { id: 'frontend-developer', title: 'Frontend developer', line: 'Components, state, accessibility.', open: true },
-  { id: 'backend-developer', title: 'Backend developer', line: 'APIs, rules and consistent data.', open: true },
+  { id: 'frontend-developer', title: 'Frontend developer', line: 'Components, state, accessibility.', open: true, projects: ['Pulsewave', 'Nestly', 'TaskFlow', 'MediTrack'] },
+  { id: 'backend-developer', title: 'Backend developer', line: 'APIs, rules and consistent data.', open: true, projects: ['ShopSphere', 'Ledgerly', 'Ridewise', 'Libris'] },
   { id: 'data-analyst', title: 'Data analyst', line: 'Queries that answer one question.', open: false },
   { id: 'devops-engineer', title: 'DevOps engineer', line: 'Pipelines, deploys, alerts.', open: false },
 ];
@@ -140,6 +146,14 @@ export const VERIFY_STEPS = [
   'Change one number and the seal breaks.',
 ];
 
+/** How a GitHub project becomes a ticket, shown as a moving line. */
+export const PIPELINE_STEPS = [
+  { id: 'search', title: 'Search GitHub', line: 'Projects for your role.' },
+  { id: 'screen', title: 'Screen', line: 'Licence, tests, history.' },
+  { id: 'prove', title: 'Prove', line: 'A past fix, run in a sandbox.' },
+  { id: 'ticket', title: 'Ticket', line: 'Ready for you to solve.' },
+];
+
 export const DIFFICULTIES = [
   { id: 'easy', label: 'Easy' },
   { id: 'medium', label: 'Medium' },
@@ -166,6 +180,7 @@ export const FLOW = [
 export const SECTION_NOTES = {
   flow: 'What happens in one simulation, from the ticket to a signed record.',
   team: 'Three AI colleagues, each with one job. None of them writes your fix.',
+  tools: 'Ask out loud and hear the answer, or open the ticket in VS Code.',
   roles: 'Each role has its own codebases. Frontend and backend are open today.',
   openSource: 'Past bugs from GitHub projects. Pick a role, language and difficulty, then fix one here.',
   record: 'Pass the hidden checks and get a signed record to share.',

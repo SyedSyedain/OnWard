@@ -29,12 +29,7 @@ export default function TeamSection() {
     <section id="team" className="section">
       <div className="container">
         <SectionHead
-          title={
-            <>
-              A manager, a teammate,
-              <br />a reviewer.
-            </>
-          }
+          title={'A manager, a teammate,\na reviewer.'}
           note={SECTION_NOTES.team}
         />
 
