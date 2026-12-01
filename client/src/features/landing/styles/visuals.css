@@ -926,6 +926,7 @@
 
 /* the open-source button: a branch mark, and three commits landing one after another */
 .key--oss {
+  min-height: 64px;
   gap: var(--space-sm);
   padding-left: var(--space-sm);
 }
@@ -1292,16 +1293,49 @@
   margin-top: -0.14em;
 }
 
-/* the main button: its label stays above the passing light, and reads at a glance */
-.key--hero {
-  min-height: 60px;
+/* the main button: near-black with large white type, so it is the first thing read; the arrow sits in an orange disc */
+.landing .key--hero {
+  min-height: 64px;
+  gap: var(--space-md);
+  padding: 0 var(--space-xs) 0 var(--space-xl);
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper-2);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-paper-2) 22%, transparent),
+    0 14px 28px -14px color-mix(in oklab, var(--color-ink) 80%, transparent);
+}
+.landing .key--hero:hover {
+  background: var(--color-ink-2);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-paper-2) 22%, transparent),
+    0 18px 32px -14px color-mix(in oklab, var(--color-accent) 80%, transparent);
 }
 .key--hero__label,
 .key--hero__arrow {
   z-index: 1;
 }
+.landing .key--hero__arrow {
+  width: 48px;
+  height: 48px;
+  padding: 13px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+/* the passing light is a thin glint on dark, never over the words */
 .key--hero::after {
-  mix-blend-mode: soft-light;
+  mix-blend-mode: normal;
+  background-image: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in oklab, var(--color-paper-2) 14%, transparent) 50%,
+    transparent 60%
+  );
+}
+.key--hero::before {
+  background: var(--color-ink);
 }
