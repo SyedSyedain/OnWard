@@ -239,21 +239,6 @@ docs/                  architecture, AI roles, API, security
   version would keep them apart.
 - **The free server is small.** The first visit after a quiet spell can be slow, and so can tests of larger projects.
 
-<!-- whack:begin pages 82e01762 -->
-## Screens
-
-| Screen | Source |
-|---|---|
-| Briefing | [client/src/features/briefing/BriefingPage.jsx](client/src/features/briefing/BriefingPage.jsx) |
-| Codespace | [client/src/features/codespace/CodespacePage.jsx](client/src/features/codespace/CodespacePage.jsx) |
-| Landing | [client/src/features/landing/LandingPage.jsx](client/src/features/landing/LandingPage.jsx) |
-| Open source | [client/src/features/opensource/OpenSourcePage.jsx](client/src/features/opensource/OpenSourcePage.jsx) |
-| Profile | [client/src/features/profile/ProfilePage.jsx](client/src/features/profile/ProfilePage.jsx) |
-| Record | [client/src/features/record/RecordPage.jsx](client/src/features/record/RecordPage.jsx) |
-| Review | [client/src/features/review/ReviewPage.jsx](client/src/features/review/ReviewPage.jsx) |
-| Tasks | [client/src/features/tasks/TasksPage.jsx](client/src/features/tasks/TasksPage.jsx) |
-<!-- whack:end pages -->
-
 ## Documentation
 
 [Architecture](docs/architecture.md) · [AI roles](docs/ai-roles.md) · [API](docs/api.md) · [Security](docs/security.md)
