@@ -69,45 +69,135 @@
   border-radius: 18px;
 }
 .door__face {
-  display: grid;
-  place-items: center;
+  position: relative;
   width: calc(var(--door-shut) - 2 * var(--space-lg));
   height: 336px;
   border-radius: 22px;
-  background: var(--color-paper-3);
+  overflow: hidden;
   transition:
     width 560ms var(--ease-out),
-    height 560ms var(--ease-out),
-    background-color var(--dur-long) var(--ease-out),
-    color var(--dur-long) var(--ease-out),
-    transform var(--dur-long) var(--ease-out);
+    height 560ms var(--ease-out);
 }
-.door__face svg {
-  width: 64px;
-  height: 64px;
-  stroke-width: 1.25;
-  transition:
-    width 560ms var(--ease-out),
-    height 560ms var(--ease-out),
-    transform var(--dur-long) var(--ease-out);
-}
-/* a shut door's tall tile folds into a small badge as the door opens */
+/* a shut door's tall picture folds into a small portrait as the door opens */
 .door[data-open='true'] .door__face {
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
 }
-.door[data-open='true'] .door__face svg {
-  width: 32px;
-  height: 32px;
+
+/* ── the drawn colleagues ── */
+.door__face,
+.say__face {
+  --pt-line: var(--color-ink);
+  background: var(--pt-back);
 }
-.door[data-open='false']:hover .door__face svg {
-  transform: rotate(-8deg) scale(1.12);
+[data-who='manager'] {
+  --pt-back: var(--color-accent);
+  --pt-skin: oklch(80% 0.075 62);
+  --pt-skin-shade: oklch(72% 0.085 58);
+  --pt-hair: oklch(30% 0.03 50);
 }
-.door[data-open='true'] .door__face,
-.door:hover .door__face {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
+[data-who='teammate'] {
+  --pt-back: oklch(86% 0.06 150);
+  --pt-skin: oklch(58% 0.085 52);
+  --pt-skin-shade: oklch(48% 0.085 50);
+  --pt-hair: oklch(22% 0.02 50);
+  --pt-hood: oklch(62% 0.18 43);
 }
+[data-who='reviewer'] {
+  --pt-back: oklch(88% 0.075 72);
+  --pt-skin: oklch(86% 0.055 65);
+  --pt-skin-shade: oklch(78% 0.07 60);
+  --pt-hair: oklch(45% 0.1 40);
+  --pt-lens: oklch(100% 0 0 / 0.35);
+  --pt-added: oklch(87% 0.08 150);
+  --pt-removed: oklch(87% 0.07 27);
+}
+.pt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.door__face .pt {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: auto;
+  aspect-ratio: 1;
+  /* wide enough to fill the tile, in step with it as it folds */
+  width: 112%;
+  transform: translateX(-50%);
+}
+.door[data-open='true'] .door__face .pt {
+  width: 100%;
+}
+.pt-line {
+  fill: none;
+  stroke: var(--pt-line);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-who='teammate'] .pt-head .pt-line:last-child {
+  fill: var(--color-paper-2);
+}
+.pt-head {
+  transform-origin: 60px 82px;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.door:hover .pt-head {
+  transform: rotate(-5deg) translateY(-1px);
+}
+.pt-eyes {
+  transform-origin: 60px 51px;
+}
+.pt-prop {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: 78%;
+  margin-left: -39%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px oklch(18% 0.006 60 / 0.18));
+  transform: rotate(-5deg);
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+}
+.pt-prop[data-who='teammate'] {
+  transform: rotate(4deg);
+}
+.door[data-open='false']:hover .pt-prop {
+  transform: translateY(-6px) rotate(0deg);
+}
+.door[data-open='true'] .pt-prop {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.landing.is-revealing .doors:not(.is-revealed) .pt-prop {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pt-eyes {
+    animation: pt-blink 4.6s linear infinite;
+  }
+  [data-who='teammate'] .pt-eyes {
+    animation-delay: -1.7s;
+  }
+  [data-who='reviewer'] .pt-eyes {
+    animation-delay: -3.1s;
+  }
+}
+@keyframes pt-blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
 .door__text {
   display: grid;
   gap: var(--space-2xs);
@@ -227,18 +317,11 @@
   align-self: flex-end;
 }
 .say__face {
-  display: grid;
   flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-.say__face svg {
-  width: 17px;
-  height: 17px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  overflow: hidden;
 }
 .say__text {
   padding: var(--space-sm) var(--space-md);
@@ -355,7 +438,8 @@
 @media (prefers-reduced-motion: reduce) {
   .door,
   .door__face,
-  .door__face svg,
+  .pt-head,
+  .pt-prop,
   .prompt {
     transition: none;
   }
@@ -379,8 +463,11 @@
   }
   .door__face,
   .door[data-open='true'] .door__face {
-    width: 72px;
-    height: 72px;
+    width: 96px;
+    height: 96px;
+  }
+  .pt-prop {
+    display: none;
   }
   .door[data-open='true'] .door__room {
     height: 380px;

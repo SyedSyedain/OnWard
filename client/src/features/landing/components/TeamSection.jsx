@@ -1,12 +1,12 @@
-import { Check, ClipboardList, EyeOff, Lightbulb, RotateCcw, SearchCheck } from 'lucide-react';
+import { Check, EyeOff, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HINT_LIMIT, SECTION_NOTES, TEAM } from '../content.js';
 import { prefersReducedMotion, useInView } from '../hooks/useInView.js';
+import Portrait, { Prop } from './Portraits.jsx';
 import SectionHead from './SectionHead.jsx';
 
 const TYPING_MS = 900;
 const READ_MS = 700;
-const ICONS = { manager: ClipboardList, teammate: Lightbulb, reviewer: SearchCheck };
 
 /**
  * The AI team as three doors in the order you meet them. The open one shows
@@ -33,7 +33,6 @@ export default function TeamSection() {
         <div className="doors" data-reveal>
           {TEAM.map((member, index) => {
             const open = member.id === activeId;
-            const Icon = ICONS[member.id];
             return (
               <article key={member.id} className="door" data-open={open}>
                 <div className="door__side">
@@ -47,8 +46,9 @@ export default function TeamSection() {
                     onClick={() => setActiveId(member.id)}
                     onKeyDown={(event) => handleKeyDown(event, index)}
                   >
-                    <span className="door__face" aria-hidden="true">
-                      <Icon />
+                    <span className="door__face" data-who={member.id} aria-hidden="true">
+                      <Prop who={member.id} />
+                      <Portrait who={member.id} />
                     </span>
                     <span className="door__text">
                       <span className="door__when">{member.when}</span>
@@ -58,7 +58,7 @@ export default function TeamSection() {
                   {open && <Duties member={member} />}
                 </div>
                 <div id={`room-${member.id}`} role="region" aria-labelledby={`door-${member.id}`} className="door__room" hidden={!open}>
-                  {open && <Chat member={member} Icon={Icon} />}
+                  {open && <Chat member={member} />}
                 </div>
               </article>
             );
@@ -88,7 +88,7 @@ function Duties({ member }) {
   );
 }
 
-function Chat({ member, Icon }) {
+function Chat({ member }) {
   const [viewRef, inView] = useInView();
   const chat = useChat(member, inView);
 
@@ -103,13 +103,13 @@ function Chat({ member, Icon }) {
       <ol className="talk__body" ref={chat.bodyRef} aria-live="polite" data-lenis-prevent>
         {chat.messages.map((message, index) => (
           <li key={index} className="say" data-from={message.from}>
-            {message.from === 'them' && <Face Icon={Icon} />}
+            {message.from === 'them' && <Face who={member.id} />}
             <span className="say__text">{message.text}</span>
           </li>
         ))}
         {chat.typing && (
           <li className="say" data-from="them" aria-label={`${member.name} is typing`}>
-            <Face Icon={Icon} />
+            <Face who={member.id} />
             <span className="say__text say__text--typing">
               <i />
               <i />
@@ -140,10 +140,10 @@ function Chat({ member, Icon }) {
   );
 }
 
-function Face({ Icon }) {
+function Face({ who }) {
   return (
-    <span className="say__face" aria-hidden="true">
-      <Icon />
+    <span className="say__face" data-who={who} aria-hidden="true">
+      <Portrait who={who} />
     </span>
   );
 }
