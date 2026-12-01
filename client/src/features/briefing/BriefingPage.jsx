@@ -53,8 +53,8 @@ export default function BriefingPage() {
         {startButton('Start working')}
       </AppBar>
 
-      <main className="mx-auto grid w-full max-w-6xl items-start gap-4 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-stretch">
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-line bg-paper-2">
+      <main className="mx-auto grid w-full max-w-6xl items-start gap-5 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-stretch">
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-[32px] border border-line bg-paper-2">
           <div className="min-h-0 flex-1 overflow-y-auto">
             <TicketCard ticket={session.ticket} />
           </div>
@@ -67,7 +67,7 @@ export default function BriefingPage() {
 
         <section
           aria-label="Conversation with your Engineering Manager"
-          className="flex h-[520px] flex-col overflow-hidden rounded-2xl border border-line bg-paper-2 lg:h-auto lg:min-h-0"
+          className="flex h-[520px] flex-col lg:h-auto lg:min-h-0"
         >
           <ManagerChat
             session={session}

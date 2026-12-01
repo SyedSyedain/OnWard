@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { sessionsApi } from '../../../api/sessionsApi.js';
-import Avatar from './Avatar.jsx';
+import ChatHeader from './ChatHeader.jsx';
 import ChatThread from './ChatThread.jsx';
 import Composer from './Composer.jsx';
-import VoiceToggle from './VoiceToggle.jsx';
 import { unasked } from '../teammates.js';
 
 /**
@@ -41,15 +40,8 @@ export default function ManagerChat({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3">
-        <Avatar id="manager" name="Manager" />
-        <div className="font-ui">
-          <p className="text-sm font-medium text-ink">Engineering Manager</p>
-          <p className="text-xs text-muted">Wrote your ticket · requirements and priority</p>
-        </div>
-        <VoiceToggle />
-      </div>
+    <div className="chat">
+      <ChatHeader id="manager" name="Engineering Manager" line="Wrote your ticket · requirements and priority" />
       <ChatThread
         messages={session.managerMessages}
         who={{ id: 'manager', name: 'Manager' }}
@@ -57,7 +49,7 @@ export default function ManagerChat({
         empty={empty}
         sessionId={session.id}
       />
-      {error && <p className="shrink-0 px-4 pb-2 font-ui text-xs text-bad">{error}</p>}
+      {error && <p className="shrink-0 bg-paper px-4 pb-2 font-ui text-xs text-bad">{error}</p>}
       <Composer
         placeholder="Ask your manager…"
         suggestions={unasked(session.suggestions?.manager, session.managerMessages)}

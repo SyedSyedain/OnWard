@@ -12,12 +12,13 @@ export default function VoiceToggle() {
       onClick={() => setAuto(!auto)}
       aria-pressed={auto}
       title={auto ? 'New replies are spoken' : 'Speak new replies'}
-      className={`ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-md border px-2 font-ui text-xs focus-visible:outline-2 focus-visible:outline-accent ${
-        auto ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted hover:border-ink-3 hover:text-ink'
+      aria-label={auto ? 'Voice on' : 'Voice off'}
+      className={`ml-auto flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border px-2.5 font-ui text-xs transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+        auto ? 'border-accent bg-accent text-ink' : 'border-ink-3 text-paper-3 hover:border-faint hover:text-paper-2'
       }`}
     >
       <Icon className="size-3.5" aria-hidden />
-      {auto ? 'Voice on' : 'Voice off'}
+      <span className="hidden @min-[22rem]:inline">{auto ? 'Voice on' : 'Voice off'}</span>
     </button>
   );
 }

@@ -1,47 +1,58 @@
-import { CircleCheck, Flame } from 'lucide-react';
+import { Check, Flame } from 'lucide-react';
 import { DIFFICULTY_LABELS } from '../../lib/constants.js';
 import FileIcon from '../codespace/components/FileIcon.jsx';
 
 /** The ticket from the Engineering Manager: the problem, why it matters, when it is done and where to look. */
 export default function TicketCard({ ticket }) {
   return (
-    <article className="px-6 py-5 font-ui text-[15px] leading-relaxed text-ink-2">
-      <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="rounded-md bg-ink px-1.5 py-0.5 font-mono text-paper-2">{ticket.issueId}</span>
-        <span className="rounded-md bg-paper-3 px-1.5 py-0.5 text-ink-2">{ticket.area}</span>
-        <span className="rounded-md bg-accent-soft px-1.5 py-0.5 text-ink">{DIFFICULTY_LABELS[ticket.difficulty]}</span>
-      </div>
-      <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">
-        {ticket.title}
-      </h1>
-      <p className="mt-3">{ticket.summary}</p>
-      <p className="mt-3 flex gap-2 rounded-lg bg-accent-soft/60 px-3 py-2 text-[14px] text-ink-2">
-        <Flame className="mt-1 size-4 shrink-0 text-accent-strong" aria-label="Why it matters" />
+    <article className="flex min-h-full flex-col gap-6 p-7 font-ui text-[15px] leading-relaxed text-ink-2 xl:p-9">
+      <header>
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-full bg-ink px-3 py-1 font-mono text-paper-2">{ticket.issueId}</span>
+          <span className="rounded-full bg-paper-3 px-3 py-1 text-ink-2">{ticket.area}</span>
+          <span className="rounded-full bg-accent-soft px-3 py-1 text-ink">{DIFFICULTY_LABELS[ticket.difficulty]}</span>
+        </div>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-ink xl:text-4xl">
+          {ticket.title}
+        </h1>
+        <p className="mt-3 max-w-[64ch] text-base">{ticket.summary}</p>
+      </header>
+
+      <p className="flex items-center gap-4 rounded-[28px] bg-accent-soft/70 p-3 pr-6 text-[14.5px] text-ink-2">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-ink">
+          <Flame className="size-5 animate-[flicker_2.6s_ease-in-out_infinite] motion-reduce:animate-none" aria-label="Why it matters" />
+        </span>
         {ticket.businessImpact}
       </p>
 
-      <h2 className="mb-2 mt-5 font-display text-base font-semibold text-ink">Done when</h2>
-      <ul className="space-y-1.5">
-        {ticket.acceptanceCriteria.map((criterion) => (
-          <li key={criterion} className="flex gap-2">
-            <CircleCheck className="mt-1 size-4 shrink-0 text-faint" aria-hidden />
-            {criterion}
-          </li>
-        ))}
-      </ul>
+      <section>
+        <h2 className="mb-3 font-display text-lg font-semibold text-ink">Done when</h2>
+        <ul className="grid gap-2">
+          {ticket.acceptanceCriteria.map((criterion) => (
+            <li key={criterion} className="goal">
+              <span className="goal__tick">
+                <Check className="size-4" aria-hidden />
+              </span>
+              {criterion}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <h2 className="mb-2 mt-5 font-display text-base font-semibold text-ink">Start in</h2>
-      <ul className="flex flex-wrap gap-2">
-        {ticket.relevantFiles.map((file) => (
-          <li
-            key={file}
-            className="flex items-center gap-1.5 rounded-md border border-line bg-paper px-2 py-1 font-mono text-xs text-ink"
-          >
-            <FileIcon path={file} className="size-3.5 text-muted" />
-            {file}
-          </li>
-        ))}
-      </ul>
+      <section className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5">
+        <h2 className="font-display text-base font-semibold text-ink">Start in</h2>
+        <ul className="flex flex-wrap gap-2">
+          {ticket.relevantFiles.map((file) => (
+            <li
+              key={file}
+              className="flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 font-mono text-xs text-ink"
+            >
+              <FileIcon path={file} className="size-3.5 text-muted" />
+              {file}
+            </li>
+          ))}
+        </ul>
+      </section>
     </article>
   );
 }

@@ -5,7 +5,7 @@ import { stopSpeaking, unlock, useVoiceSettings } from '../voice.js';
 
 const MAX_SECONDS = 30;
 const TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
-const BUTTON = 'grid size-8 shrink-0 place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-accent';
+const BUTTON = 'grid size-10 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent';
 
 /** Click, speak, click again: what was said is sent as a message. Only there when the server and browser can do it. */
 export default function Microphone({ sessionId, disabled, onSaid }) {

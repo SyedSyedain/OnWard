@@ -87,35 +87,7 @@
 /* ── the drawn colleagues ── */
 .door__face,
 .say__face {
-  --pt-line: var(--color-ink);
   background: var(--pt-back);
-}
-[data-who='manager'] {
-  --pt-back: var(--color-accent);
-  --pt-skin: oklch(80% 0.075 62);
-  --pt-skin-shade: oklch(72% 0.085 58);
-  --pt-hair: oklch(30% 0.03 50);
-}
-[data-who='teammate'] {
-  --pt-back: oklch(86% 0.06 150);
-  --pt-skin: oklch(58% 0.085 52);
-  --pt-skin-shade: oklch(48% 0.085 50);
-  --pt-hair: oklch(22% 0.02 50);
-  --pt-hood: oklch(62% 0.18 43);
-}
-[data-who='reviewer'] {
-  --pt-back: oklch(88% 0.075 72);
-  --pt-skin: oklch(86% 0.055 65);
-  --pt-skin-shade: oklch(78% 0.07 60);
-  --pt-hair: oklch(45% 0.1 40);
-  --pt-lens: oklch(100% 0 0 / 0.35);
-  --pt-added: oklch(87% 0.08 150);
-  --pt-removed: oklch(87% 0.07 27);
-}
-.pt {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 .door__face .pt {
   position: absolute;
@@ -130,25 +102,8 @@
 .door[data-open='true'] .door__face .pt {
   width: 100%;
 }
-.pt-line {
-  fill: none;
-  stroke: var(--pt-line);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-[data-who='teammate'] .pt-head .pt-line:last-child {
-  fill: var(--color-paper-2);
-}
-.pt-head {
-  transform-origin: 60px 82px;
-  transition: transform var(--dur-long) var(--ease-out);
-}
 .door:hover .pt-head {
   transform: rotate(-5deg) translateY(-1px);
-}
-.pt-eyes {
-  transform-origin: 60px 51px;
 }
 .pt-prop {
   position: absolute;
@@ -176,28 +131,6 @@
 .landing.is-revealing .doors:not(.is-revealed) .pt-prop {
   opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .pt-eyes {
-    animation: pt-blink 4.6s linear infinite;
-  }
-  [data-who='teammate'] .pt-eyes {
-    animation-delay: -1.7s;
-  }
-  [data-who='reviewer'] .pt-eyes {
-    animation-delay: -3.1s;
-  }
-}
-@keyframes pt-blink {
-  0%,
-  95%,
-  100% {
-    transform: scaleY(1);
-  }
-  97.5% {
-    transform: scaleY(0.1);
-  }
-}
-
 .door__text {
   display: grid;
   gap: var(--space-2xs);

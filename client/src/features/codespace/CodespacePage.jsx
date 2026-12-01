@@ -346,7 +346,11 @@ function Codespace({ session, onSessionChange }) {
                 onReset={resetCode}
               />
             }
-            manager={<ManagerChat session={session} onSessionChange={onSessionChange} />}
+            manager={
+              <div className="h-full p-2">
+                <ManagerChat session={session} onSessionChange={onSessionChange} />
+              </div>
+            }
           />
         </SidePanel>
 

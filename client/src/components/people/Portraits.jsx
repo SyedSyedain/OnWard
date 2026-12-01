@@ -1,4 +1,6 @@
-/** The three colleagues, drawn rather than photographed: each wears and holds what their job is about. */
+import './portraits.css';
+
+/** The colleagues, drawn rather than photographed: each wears and holds what their job is about. */
 
 function Face({ children, smile = 'M52 63q8 7 16 0' }) {
   return (
@@ -68,9 +70,9 @@ function Reviewer() {
   return (
     <>
       <path d="M32 46c0-40 56-40 56 0l4 36c-8 8-56 8-64 0z" fill="var(--pt-hair)" />
-      <path d="M12 124c2-24 18-32 34-35h28c16 3 32 11 34 35z" fill="var(--color-green)" />
+      <path d="M12 124c2-24 18-32 34-35h28c16 3 32 11 34 35z" fill="var(--pt-green)" />
       <path d="M51 68h18v18H51z" fill="var(--pt-skin-shade)" />
-      <rect x="46" y="80" width="28" height="15" rx="6" fill="var(--color-green)" />
+      <rect x="46" y="80" width="28" height="15" rx="6" fill="var(--pt-green)" />
       <path d="M49 92q11 5 22 0" className="pt-line" style={{ opacity: 0.35 }} />
       <g className="pt-head">
         <path d="M39 44c0-18 42-18 42 0v14c0 14-10 23-21 23s-21-9-21-23z" fill="var(--pt-skin)" />
@@ -86,10 +88,60 @@ function Reviewer() {
   );
 }
 
-const PEOPLE = { manager: Manager, teammate: Teammate, reviewer: Reviewer };
+/** The tester: hair tied up and a zipped jacket. */
+function Tester() {
+  return (
+    <>
+      <circle cx="60" cy="15" r="11" fill="var(--pt-hair)" />
+      <path d="M10 124c2-26 18-34 34-37h32c16 3 32 11 34 37z" fill="var(--pt-wear)" />
+      <path d="M44 87l16 14 16-14 4 8-20 18-20-18z" fill="var(--pt-wear-shade)" />
+      <path d="M60 106v18" className="pt-line" style={{ stroke: 'var(--color-paper-2)' }} />
+      <path d="M51 70h18v17l-9 9-9-9z" fill="var(--pt-skin-shade)" />
+      <g className="pt-head">
+        <path d="M38 44c0-18 44-18 44 0v14c0 14-11 23-22 23s-22-9-22-23z" fill="var(--pt-skin)" />
+        <path d="M36 52c-4-24 8-34 24-34s28 10 24 34c-2-10-8-17-24-18-16 1-22 8-24 18z" fill="var(--pt-hair)" />
+        <Face smile="M51 63q9 8 18 0">
+          <circle cx="37" cy="60" r="2.6" fill="var(--color-accent)" />
+          <circle cx="83" cy="60" r="2.6" fill="var(--color-accent)" />
+        </Face>
+      </g>
+    </>
+  );
+}
+
+/** The mentor: grey beard and a cardigan. */
+function Mentor() {
+  return (
+    <>
+      <path d="M10 124c2-26 18-34 34-37h32c16 3 32 11 34 37z" fill="var(--pt-wear)" />
+      <path d="M45 86l15 30 15-30z" fill="var(--color-paper-2)" />
+      <path d="M45 86l-7 5 19 33h6l19-33-7-5-15 28z" fill="var(--pt-wear-shade)" />
+      <path d="M51 70h18v18l-9 8-9-8z" fill="var(--pt-skin-shade)" />
+      <g className="pt-head">
+        <circle cx="37" cy="53" r="5.5" fill="var(--pt-skin)" />
+        <circle cx="83" cy="53" r="5.5" fill="var(--pt-skin)" />
+        <path d="M38 44c0-18 44-18 44 0v14c0 14-11 23-22 23s-22-9-22-23z" fill="var(--pt-skin)" />
+        <path d="M37 55c1 7 4 5 8 4 8-5 22-5 30 0 4 1 7 3 8-4 2 20-8 32-23 32s-25-12-23-32z" fill="var(--pt-hair)" />
+        <path d="M37 47c-3-18 8-28 23-28s26 10 23 28c-3-9-7-13-12-15-8 2-18 2-24-1-5 3-8 8-10 16z" fill="var(--pt-hair)" />
+        <Face smile="M54 67q6 5 12 0">
+          <path d="M46 44q5-3 9-1M65 43q5-2 9 1" className="pt-line" />
+        </Face>
+      </g>
+    </>
+  );
+}
+
+const PEOPLE = {
+  manager: Manager,
+  teammate: Teammate,
+  reviewer: Reviewer,
+  alex: Teammate,
+  sarah: Tester,
+  daniel: Mentor,
+};
 
 export default function Portrait({ who }) {
-  const Person = PEOPLE[who];
+  const Person = PEOPLE[who] ?? Teammate;
   return (
     <svg className="pt" data-who={who} viewBox="0 0 120 120" aria-hidden="true">
       <Person />
@@ -106,8 +158,8 @@ export function Prop({ who }) {
           <rect x="8" y="10" width="104" height="72" rx="10" fill="var(--color-paper-2)" />
           <rect x="20" y="22" width="30" height="12" rx="6" fill="var(--color-ink)" />
           <circle cx="97" cy="28" r="6" fill="var(--color-accent)" />
-          <rect x="20" y="46" width="76" height="6" rx="3" fill="var(--color-grid-strong)" />
-          <rect x="20" y="61" width="52" height="6" rx="3" fill="var(--color-grid-strong)" />
+          <rect x="20" y="46" width="76" height="6" rx="3" fill="var(--color-line, var(--color-rule))" />
+          <rect x="20" y="61" width="52" height="6" rx="3" fill="var(--color-line, var(--color-rule))" />
         </>
       )}
       {who === 'teammate' && (
@@ -124,7 +176,7 @@ export function Prop({ who }) {
           <rect x="18" y="21" width="72" height="12" rx="4" fill="var(--pt-removed)" />
           <rect x="18" y="39" width="84" height="12" rx="4" fill="var(--pt-added)" />
           <rect x="18" y="57" width="56" height="12" rx="4" fill="var(--pt-added)" />
-          <circle cx="98" cy="72" r="15" fill="var(--color-green)" />
+          <circle cx="98" cy="72" r="15" fill="var(--pt-green)" />
           <path d="M91 72l5 5 9-10" fill="none" stroke="var(--color-paper-2)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}

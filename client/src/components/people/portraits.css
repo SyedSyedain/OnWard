@@ -1,0 +1,90 @@
+/* The drawn colleagues, on the home page and in every chat. */
+[data-who='manager'] {
+  --pt-back: var(--color-accent);
+  --pt-skin: oklch(80% 0.075 62);
+  --pt-skin-shade: oklch(72% 0.085 58);
+  --pt-hair: oklch(30% 0.03 50);
+}
+[data-who='teammate'],
+[data-who='alex'] {
+  --pt-back: oklch(86% 0.06 150);
+  --pt-skin: oklch(58% 0.085 52);
+  --pt-skin-shade: oklch(48% 0.085 50);
+  --pt-hair: oklch(22% 0.02 50);
+  --pt-hood: oklch(62% 0.18 43);
+}
+[data-who='reviewer'] {
+  --pt-back: oklch(88% 0.075 72);
+  --pt-skin: oklch(86% 0.055 65);
+  --pt-skin-shade: oklch(78% 0.07 60);
+  --pt-hair: oklch(45% 0.1 40);
+  --pt-lens: oklch(100% 0 0 / 0.35);
+  --pt-added: oklch(87% 0.08 150);
+  --pt-removed: oklch(87% 0.07 27);
+}
+[data-who='sarah'] {
+  --pt-back: oklch(87% 0.05 200);
+  --pt-skin: oklch(72% 0.085 58);
+  --pt-skin-shade: oklch(63% 0.09 55);
+  --pt-hair: oklch(24% 0.03 40);
+  --pt-wear: oklch(42% 0.07 200);
+  --pt-wear-shade: oklch(34% 0.06 200);
+}
+[data-who='daniel'] {
+  --pt-back: oklch(86% 0.05 300);
+  --pt-skin: oklch(82% 0.065 60);
+  --pt-skin-shade: oklch(73% 0.075 56);
+  --pt-hair: oklch(62% 0.012 60);
+  --pt-wear: oklch(40% 0.08 300);
+  --pt-wear-shade: oklch(32% 0.07 300);
+}
+
+.pt,
+.pt-prop {
+  --pt-green: oklch(48% 0.11 150);
+}
+.pt {
+  --pt-line: var(--color-ink);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pt-line {
+  fill: none;
+  stroke: var(--pt-line);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-who='teammate'] .pt-head .pt-line:last-child,
+[data-who='alex'] .pt-head .pt-line:last-child {
+  fill: var(--color-paper-2);
+}
+.pt-head {
+  transform-origin: 60px 82px;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pt-eyes {
+  transform-origin: 60px 51px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pt-eyes {
+    animation: pt-blink 4.6s linear infinite;
+  }
+  [data-who='teammate'] .pt-eyes {
+    animation-delay: -1.7s;
+  }
+  [data-who='reviewer'] .pt-eyes {
+    animation-delay: -3.1s;
+  }
+}
+@keyframes pt-blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}

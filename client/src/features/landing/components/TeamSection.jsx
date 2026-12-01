@@ -1,8 +1,8 @@
 import { Check, EyeOff, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Portrait, { Prop } from '../../../components/people/Portraits.jsx';
 import { HINT_LIMIT, SECTION_NOTES, TEAM } from '../content.js';
 import { prefersReducedMotion, useInView } from '../hooks/useInView.js';
-import Portrait, { Prop } from './Portraits.jsx';
 import SectionHead from './SectionHead.jsx';
 
 const TYPING_MS = 900;
