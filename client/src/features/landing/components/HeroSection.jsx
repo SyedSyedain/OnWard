@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, GitBranch } from 'lucide-react';
 import { DEMO_CHECKS, HERO_STEPS } from '../content.js';
 import { FINAL_STEP, phaseOf, useBenchDemo } from '../hooks/useBenchDemo.js';
 import BenchDemo from './BenchDemo.jsx';
@@ -22,9 +22,6 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
                 <span>{line}</span>
               </span>
             ))}
-            <svg className="headline__swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M4 16 C 60 4, 120 22, 170 11 S 260 6, 296 14" pathLength="1" />
-            </svg>
           </h1>
           <p className="lead settle" style={{ '--i': 4 }}>
             Fix a real ticket in a real codebase. Tests decide.
@@ -34,8 +31,16 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
               <span className="key--hero__label">Start a simulation</span>
               <ArrowRight className="key--hero__arrow" aria-hidden="true" />
             </button>
-            <button type="button" className="key key--second" onClick={onOpenSource}>
+            <button type="button" className="key key--second key--oss" onClick={onOpenSource}>
+              <span className="key--oss__icon" aria-hidden="true">
+                <GitBranch />
+              </span>
               Solve open source
+              <span className="key--oss__commits" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
             </button>
           </div>
           <StepGuide demo={demo} />

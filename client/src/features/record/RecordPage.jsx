@@ -44,7 +44,7 @@ export default function RecordPage() {
       <AppBar note="Verified work record">
         <Link
           to="/?start"
-          className="flex h-9 items-center rounded-md bg-accent px-3.5 text-sm font-medium text-ink hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-2 print:hidden"
+          className="bar-button bar-button--primary print:hidden"
         >
           Try a ticket
         </Link>

@@ -1,7 +1,7 @@
 import { Check, Mic, Volume2 } from 'lucide-react';
 import { SECTION_NOTES, TOOLS } from '../content.js';
 import { followPointer } from '../hooks/useCountUp.js';
-import { ElevenLabsMark, VsCodeMark } from './BrandMarks.jsx';
+import { ElevenLabsMark, VsCodeMark } from '../../../components/brand/BrandMarks.jsx';
 import FolderFloat from './FolderFloat.jsx';
 import SectionHead from './SectionHead.jsx';
 

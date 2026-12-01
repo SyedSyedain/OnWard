@@ -2,6 +2,8 @@ import { ArrowLeft, Check, CodeXml, Download, FileArchive, FolderOpen, FolderSyn
 import { useEffect, useRef, useState } from 'react';
 import { sessionsApi } from '../../../api/sessionsApi.js';
 import { ImportError, compare, readDirectory, readFolder, readZip } from '../localCopy.js';
+import { VsCodeMark } from '../../../components/brand/BrandMarks.jsx';
+import Mark from '../../../components/brand/Mark.jsx';
 import { canRemember, forgetFolder, mayRead, rememberFolder, rememberedFolder } from '../localFolder.js';
 
 const KIND_LABELS = { changed: 'Changed', new: 'New', conflict: 'Changed in both' };
@@ -213,6 +215,7 @@ export default function LocalCopyDialog({ sessionId, blocked, saveAll, onImport,
                     {downloading ? 'Preparing…' : 'Download .zip'}
                   </button>
                 </div>
+                {(opening || link) && <OpeningCode done={!opening} />}
                 {link && (
                   <p role="status" className="mt-2 text-xs text-muted">
                     Nothing happened?{' '}
@@ -359,5 +362,34 @@ function Notes({ found }) {
       {missing.length > 0 && <li>Deleted files are not imported and stay on OnWard: {names(missing)}.</li>}
       {skipped.length > 0 && <li>Left out: {names(skipped.map((file) => `${file.path} (${file.why})`))}.</li>}
     </ul>
+  );
+}
+
+/** The hand-over, drawn: the work leaves OnWard, crosses the line, and the VS Code window pops open. */
+function OpeningCode({ done }) {
+  return (
+    <div className="mt-3 rounded-xl bg-paper-3 p-4 animate-[rise-in_220ms_ease-out]" role="status">
+      <div className="flex items-center gap-3" aria-hidden>
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink">
+          <Mark className="size-6" ringClassName="fill-paper-2" arrowClassName="fill-accent" />
+        </span>
+        <span className="relative h-0.5 flex-1 rounded bg-line">
+          {[0, 1, 2].map((dot) => (
+            <span
+              key={dot}
+              className="absolute -top-[3px] size-2 rounded-full bg-accent motion-safe:animate-[vs-cross_1.2s_linear_infinite] motion-reduce:hidden"
+              style={{ animationDelay: `${dot * 400}ms` }}
+            />
+          ))}
+        </span>
+        <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-paper-2 text-vscode shadow-[0_0_0_1px_var(--color-line)]">
+          {done && (
+            <span className="absolute inset-0 rounded-xl border-2 border-accent motion-safe:animate-[vs-ring_1.4s_ease-out_infinite] motion-reduce:hidden" />
+          )}
+          <VsCodeMark className={`size-6 ${done ? 'motion-safe:animate-[vs-pop_500ms_ease-out]' : 'opacity-40'}`} />
+        </span>
+      </div>
+      <p className="mt-3 text-[13px] font-medium text-ink">{done ? 'Sent to VS Code. Choose Open when it asks.' : 'Packing your ticket for VS Code…'}</p>
+    </div>
   );
 }

@@ -40,7 +40,7 @@ export default function BriefingPage() {
       type="button"
       onClick={startWorking}
       disabled={starting}
-      className={`flex h-9 shrink-0 items-center gap-2 rounded-md bg-accent px-3.5 font-ui text-sm font-medium text-ink transition-colors hover:bg-accent-strong disabled:cursor-wait disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${className}`}
+      className={`bar-button bar-button--primary font-ui ${className}`}
     >
       {label}
       {starting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ArrowRight className="size-4" aria-hidden />}

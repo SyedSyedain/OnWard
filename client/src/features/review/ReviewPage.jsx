@@ -21,8 +21,7 @@ import { readHistory } from '../../lib/profile.js';
 import { pathForSession } from '../../lib/sessionRoutes.js';
 import DetailsDrawer from './DetailsDrawer.jsx';
 
-const barButton =
-  'flex h-9 items-center gap-1.5 rounded-md px-3 text-sm text-paper-2 hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-accent';
+const barButton = 'bar-button';
 
 /** The results of a submitted ticket on one screen: the score, how it splits, the skills, the checks and the review. */
 export default function ReviewPage() {
@@ -49,12 +48,12 @@ export default function ReviewPage() {
         <button type="button" onClick={() => window.print()} className={barButton} aria-label="Save scorecard as PDF">
           <Download className="size-4" aria-hidden /> <span className="hidden md:inline">PDF</span>
         </button>
-        <Link to="/?start" className={`${barButton} hidden sm:flex`}>
+        <Link to="/?start" className={`${barButton} max-sm:hidden`}>
           <RotateCcw className="size-4" aria-hidden /> Another ticket
         </Link>
         <Link
           to={`/records/${recordId}`}
-          className="flex h-9 items-center gap-2 rounded-md bg-accent px-3.5 text-sm font-medium text-ink hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-2"
+          className="bar-button bar-button--primary"
         >
           <Award className="size-4" aria-hidden /> Work record
         </Link>
