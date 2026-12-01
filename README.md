@@ -1,209 +1,251 @@
 <div align="center">
 
+<img src="server/vscode/icon.png" alt="OnWard logo" width="88" />
+
 # OnWard
 
-**Do the job before you get the job.**
+### Do the job before you get it.
 
-An AI engineering-job simulation. Students get a real ticket, work inside a real codebase,
-collaborate with an AI team, and earn a work record that anyone can verify.
+OnWard turns real bug fixes from open-source projects into tickets that students can solve.<br/>
+They work with an AI team, **hidden tests decide the result**, and they leave with proof anyone can check.
+
+**[Try it live](https://on-ward.vercel.app)** · [How it works](#how-it-works) · [What makes it different](#what-makes-it-different) · [Run it yourself](#installation)
 
 Built for **wHACKiest 2026** · Track 4: **UnlockED**
 
-</div>
+![The OnWard home page: a ticket, the fix and the acceptance checks](docs/images/home.webp)
 
----
+</div>
 
 ## The problem
 
-Graduates are hired for jobs they have never seen. Courses teach syntax and algorithms, but the
-first week on a real team is about reading unfamiliar code, understanding a vague ticket,
-knowing when to ask for help, and proving a fix works. Recruiters cannot see any of that on a
-resume, and a certificate only proves attendance.
+Graduates are hired for jobs they have never seen. Courses teach syntax. The first week on a real team is
+about reading unfamiliar code, understanding a vague ticket, asking the right person the right question and
+proving that a fix works. A certificate shows that someone attended. It does not show that they can do this.
 
-## What OnWard does
+**OnWard is that first week, and it ends with evidence.**
 
-| Step | What the student does | Who helps |
+## How it works
+
+| | The student | OnWard |
 |---|---|---|
-| 1. Briefing | Reads a ticket and asks clarifying questions | **AI Engineering Manager** writes the ticket and answers requirement questions, never the solution |
-| 2. Codespace | Reads, edits and tests a working codebase in a browser editor: one of 4 frontend apps or 4 backend services | **AI Teammate** guides with questions and four levels of hints |
-| 3. Review | Submits the change | **Hidden acceptance tests** decide the result; **AI Reviewer** explains the change and rates code quality |
-| 4. Record | Shares a **Verified Work Record** with a QR code | The record is HMAC-signed, so any edit breaks verification |
-| 5. Profile | Sees a day streak, an activity grid, totals and every past ticket | Created on first start (name, email, role); kept in the browser, no password |
+| **1. Pick** | Chooses frontend or backend, a difficulty, and a practice project or a real open-source one | Prepares a private copy of the code |
+| **2. Understand** | Reads the ticket and questions the manager, by typing or speaking | The **AI manager** explains what is needed, never how to fix it |
+| **3. Fix** | Works in the browser or in **VS Code**, with three teammates to ask | **Alex** reads code and errors, **Sarah** thinks about edge cases, **Daniel** gives hints in four steps |
+| **4. Prove** | Runs the tests and submits | **Hidden tests** decide. The **AI reviewer** explains the change and rates its quality |
+| **5. Show** | Shares a **Verified Work Record** by link or QR code | Each record is signed, so an edited one fails the check |
 
-Students pick a role when they start. There are 40 tickets: 20 frontend tickets across four apps
-(Pulsewave music player, Nestly home rentals, TaskFlow kanban board, MediTrack clinic booking) and 20
-backend tickets across four services (ShopSphere store, Ledgerly expense splitting, Ridewise ride
-hailing, Libris library lending), each codebase with five different bugs at easy, medium and hard.
+![The workspace on a real react-redux ticket, with Sarah answering a question about edge cases](docs/images/workspace.webp)
 
-The record shows *how* the student worked, not just the result: tests passed, hint level used,
-questions asked, test runs and time spent.
+## What makes it different
 
-<!-- whack:begin pages 82e01762 -->
-## Screens
+### 1. Real work, found automatically
 
-| Screen | Source |
-|---|---|
-| Briefing | [client/src/features/briefing/BriefingPage.jsx](client/src/features/briefing/BriefingPage.jsx) |
-| Codespace | [client/src/features/codespace/CodespacePage.jsx](client/src/features/codespace/CodespacePage.jsx) |
-| Landing | [client/src/features/landing/LandingPage.jsx](client/src/features/landing/LandingPage.jsx) |
-| Open source | [client/src/features/opensource/OpenSourcePage.jsx](client/src/features/opensource/OpenSourcePage.jsx) |
-| Profile | [client/src/features/profile/ProfilePage.jsx](client/src/features/profile/ProfilePage.jsx) |
-| Record | [client/src/features/record/RecordPage.jsx](client/src/features/record/RecordPage.jsx) |
-| Review | [client/src/features/review/ReviewPage.jsx](client/src/features/review/ReviewPage.jsx) |
-| Tasks | [client/src/features/tasks/TasksPage.jsx](client/src/features/tasks/TasksPage.jsx) |
-<!-- whack:end pages -->
+There is **no list of repositories in this code**. OnWard searches GitHub, screens what it finds, and takes a fix
+that the project's own maintainers merged. It then goes back to the commit before that fix. That is the ticket.
 
-## Design principles
+```mermaid
+flowchart TD
+    A[Search GitHub by role and language] --> B[Screen: licence, activity, tests, safety]
+    B --> C[Pick a merged fix that came with tests]
+    C --> D{Before the fix:<br/>do its tests fail?}
+    D -->|yes| E{After the fix:<br/>do they pass, twice?}
+    D -->|no| X[Rejected, with a reason]
+    E -->|no| X
+    E -->|yes| F[Ready to solve]
+    F --> G[AI writes the ticket<br/>without revealing the fix]
+```
 
-- **Tests decide, AI explains.** Pass or fail comes from deterministic tests, never from a model.
-- **AI roles have boundaries.** Each role sees only what it needs. The Teammate never sees the
-  answer, and no role sees the hidden tests. See [docs/ai-roles.md](docs/ai-roles.md).
-- **Works without AI.** Every AI call has a deterministic fallback, so the product runs with no API
-  key and survives model outages.
-- **Student code is isolated.** It runs in a separate process, in a temporary copy, with a timeout
-  and no secrets. See [docs/security.md](docs/security.md).
+A ticket reaches a student only after it is **proved solvable**: its tests fail before the real fix and pass after it,
+twice in a row. Difficulty is counted from the code, not guessed by AI. A scheduled job looks for new tickets every
+few hours, and the page shows how many projects were searched and why others were left out.
+
+![The open-source page, with the numbers behind the last search](docs/images/open-source.webp)
+
+### 2. Tests decide. AI explains.
+
+No model can pass or fail a student. Correctness is worth 60 of 100 points and comes only from tests.
+
+| Part of the score | Points | Where it comes from |
+|---|---:|---|
+| Correctness | 60 | All or nothing: every test and acceptance check passes |
+| Code quality | 25 | The reviewer, on the change that was submitted |
+| Independence | 15 | Goes down with each hint. Counted only if the ticket is solved |
+
+An unsolved ticket can never score above 25.
+
+### 3. A team that helps without doing the work
+
+Each AI role sees only what its job needs. The manager never sees code or hints. No role sees the hidden tests.
+Teammates guide with questions, and stronger hints are unlocked one at a time and lower the score.
+
+OpenAI answers first, then Gemini. If neither does, prepared answers for that ticket take over, so
+**students can keep working when a model is down**.
+
+### 4. Talk to them
+
+Click the microphone, ask your question, and hear the answer. The manager and each teammate have their own voice,
+through [ElevenLabs](https://elevenlabs.io). Typing always works too. A recording is sent to be written down and
+is not kept by OnWard.
+
+### 5. Your own editor, connected
+
+**Open in VS Code** copies the ticket to the student's computer in one click, with no token to paste. The OnWard
+extension comes inside that copy: **every save goes back to the website**. If the same file changed in both places,
+it asks before anything is replaced. Importing a folder or a `.zip` works as well.
+
+### 6. Strangers' code runs in a locked room
+
+Code from GitHub and npm is never installed or run in Node.js. It runs in
+[QuickJS](https://github.com/quickjs-ng/quickjs) compiled to WebAssembly, in a separate process, with **no files, no
+network, no keys**, and limits on memory and time.
+
+### 7. Proof, not a certificate
+
+A work record shows *how* someone worked: checks passed, hints used, questions asked, test runs and time. It is signed
+with HMAC-SHA256, so changing one character breaks it.
+
+![A verified work record for a practice ticket, with the sample name Demo Student](docs/images/record.webp)
+
+## What you can solve
+
+| | Practice projects | Open source |
+|---|---|---|
+| **Where it comes from** | Written for OnWard | Real merged fixes on GitHub |
+| **Roles** | Frontend and backend | Frontend and backend |
+| **Languages** | JavaScript | JavaScript and TypeScript |
+| **Tickets** | 40, across 8 codebases | A pool that refills itself |
+| **Best for** | A first ticket | Working in code you did not choose |
+
+The practice codebases are Pulsewave, Nestly, TaskFlow and MediTrack (frontend), and ShopSphere, Ledgerly, Ridewise
+and Libris (backend). Guests can start straight away. Signing in with GitHub or Google keeps tickets under **My tasks**.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Student([Student]) --> Client[React client<br/>Vite · Tailwind · Monaco]
-    Client -->|/api| Server[Express API]
-    Server --> Catalog[(Private issue manifest<br/>+ hidden tests)]
-    Server --> Store[(Sessions and records<br/>JSON store)]
-    Server --> Workspaces[(Per-session workspaces)]
-    Server -->|child process + timeout| Runner[Test runner<br/>node --test]
-    Server -->|optional| AI[OpenAI, then Gemini<br/>Manager · Teammate · Reviewer]
+    Student([Student]) --> Client[Web app<br/>React, Monaco]
+    Student --> VS[VS Code<br/>OnWard extension]
+    Client --> API[Express API]
+    VS -->|every save| API
+    API --> DB[(MongoDB<br/>sessions, code, records)]
+    API --> Private[(Hidden tests<br/>never sent out)]
+    API --> Node[Practice tickets<br/>separate Node process]
+    API --> QJS[Open-source tickets<br/>QuickJS in WebAssembly]
+    API --> AI[OpenAI, then Gemini,<br/>then prepared answers]
+    API --> Voice[ElevenLabs<br/>speaking and listening]
+    Job[Scheduled GitHub job] -->|proved tickets| DB
+    Job --> GH[GitHub search]
 ```
 
-More detail in [docs/architecture.md](docs/architecture.md).
-
-## Tech stack
+### Tech stack
 
 | Layer | Tools |
 |---|---|
-| Client | React 19, Vite, Tailwind CSS 4, Monaco Editor, React Router, lucide-react |
-| Server | Node.js 24+, Express 5, zod, express-rate-limit |
-| AI | OpenAI via `openai`, then Google Gemini via `@google/genai` (both optional) |
-| Testing | Node's built-in test runner (`node:test`) |
+| Web app | React 19, Vite, Tailwind CSS 4, Monaco Editor, React Router |
+| API | Node.js 24, Express 5, Zod 4 |
+| Data | MongoDB, or JSON files when none is set |
+| AI and voice | OpenAI, Google Gemini, ElevenLabs. All optional, all called from the server only |
+| Running code | esbuild, QuickJS in WebAssembly, `node:test` |
+| Editor | VS Code extension in plain JavaScript |
+| Hosting | Vercel (web app), Render (API), GitHub Actions (ticket search) |
 
-## Getting started
+## Installation
 
-**Requirements:** Node.js 24 or newer.
+You need [Node.js 24](https://nodejs.org) or newer. No keys or database are required.
 
 ```bash
-git clone <repository-url> onward
-cd onward
-npm run setup          # installs server, client and simulation dependencies
+git clone https://github.com/SyedSyedain/OnWard.git
+cd OnWard
+npm run setup
 cp server/.env.example server/.env
-npm run dev            # API on :5050, web app on http://localhost:5173
+npm run dev
 ```
 
-Live AI is optional. Set `OPENAI_API_KEY` (and `OPENAI_MODEL` if you want a different model) and/or
-`GEMINI_API_KEY` in `server/.env`. OpenAI is tried first, then Gemini (and the models in
-`GEMINI_FALLBACK_MODELS`). Without a key, or while both are busy, every colleague answers from a prepared
-question bank: ten questions for the manager and seven or eight per teammate, each with its own answer
-built from the ticket.
+Open <http://localhost:5173>. The API runs on port 5050.
+
+### Environment variables
+
+Everything below is optional. Each one is set in `server/.env`, which Git ignores.
+
+| To turn on | Set |
+|---|---|
+| Live AI replies | `OPENAI_API_KEY` and/or `GEMINI_API_KEY` |
+| Speaking and listening | `ELEVENLABS_API_KEY`, allowing text to speech and speech to text |
+| Work kept in a database | `MONGODB_URI` (check it with `npm run check:db --prefix server`) |
+| Finding open-source tickets | `GITHUB_DISCOVERY_TOKEN`, then `npm run pool --prefix server` |
+| Sign-in | `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, or the same for Google |
 
 ### Running tests
 
 ```bash
-npm test               # server tests + every simulation's project tests
+npm test        # the server's tests and every practice project's tests
+npm run build   # the web app, for production
 ```
-
-<!-- whack:begin environment 29c483c2 -->
-## Environment variables
-
-| Variable | Purpose | Found in |
-|---|---|---|
-| `VITE_API_BASE_URL` | Base URL of the OnWard API. | [client/.env.example](client/.env.example) |
-| `PORT` | Port the API listens on. | [server/.env.example](server/.env.example) |
-| `CLIENT_ORIGIN` | Origin of the web client, used for CORS. | [server/.env.example](server/.env.example) |
-| `GITHUB_CLIENT_ID` | Sign-in (optional). | [server/.env.example](server/.env.example) |
-| `GITHUB_CLIENT_SECRET` |   | [server/.env.example](server/.env.example) |
-| `GOOGLE_CLIENT_ID` | Google: https://console.cloud.google.com/apis/credentials, callback {CLIENT_ORIGIN}/api/auth/google/callback | [server/.env.example](server/.env.example) |
-| `GOOGLE_CLIENT_SECRET` |   | [server/.env.example](server/.env.example) |
-| `MONGODB_URI` | MongoDB (optional). | [server/.env.example](server/.env.example) |
-| `MONGODB_DATABASE` |   | [server/.env.example](server/.env.example) |
-| `GITHUB_DISCOVERY_TOKEN` | Open-source discovery (optional). | [server/.env.example](server/.env.example) |
-| `POOL_HOURS` | How often this server itself looks for new open-source tickets, in hours. | [server/.env.example](server/.env.example) |
-| `OPENAI_API_KEY` | OpenAI (optional, tried first). | [server/.env.example](server/.env.example) |
-| `OPENAI_MODEL` |   | [server/.env.example](server/.env.example) |
-| `OPENAI_REASONING_EFFORT` | minimal, low, medium or high; empty for models without reasoning. | [server/.env.example](server/.env.example) |
-| `GEMINI_API_KEY` | Google Gemini (optional, used when OpenAI is not set or not answering). | [server/.env.example](server/.env.example) |
-| `GEMINI_MODEL` |   | [server/.env.example](server/.env.example) |
-| `GEMINI_FALLBACK_MODELS` | Used in order when the main model is busy or rate limited. | [server/.env.example](server/.env.example) |
-| `RECORD_SECRET` | Secret used to sign Verified Work Records. | [server/.env.example](server/.env.example) |
-| `TEST_RUN_TIMEOUT_SECONDS` | Maximum seconds a test run may take before it is stopped. | [server/.env.example](server/.env.example) |
-| `ELEVENLABS_API_KEY` | Voices (optional). | [server/.env.example](server/.env.example) |
-<!-- whack:end environment -->
 
 ## Deployment
 
-The web client and the API deploy separately.
+<details>
+<summary><b>Show the steps</b></summary>
 
-**API on [Render](https://render.com)** (it keeps a server running and can start child processes
-for test runs, which serverless hosts cannot):
+**API on [Render](https://render.com).** New → Blueprint → this repository. Render reads [`render.yaml`](render.yaml).
+Set `CLIENT_ORIGIN` to the web app's address, `MONGODB_URI`, and any keys from the table above. Render's disk is
+temporary, so without `MONGODB_URI` sessions and records are lost on a restart. `RECORD_SECRET` is generated for you.
 
-1. New → Blueprint → pick this repository. Render reads [`render.yaml`](render.yaml).
-2. Set `CLIENT_ORIGIN` to the Vercel address of the web client, and `OPENAI_API_KEY` and/or
-   `GEMINI_API_KEY` if you have them.
-   `RECORD_SECRET` is generated for you.
+**Web app on [Vercel](https://vercel.com).** Add New → Project → this repository, with `client` as the root directory.
+Put your API's address in [`client/vercel.json`](client/vercel.json): in the `/api` rewrite and in `connect-src`.
 
-**Web client on [Vercel](https://vercel.com):**
+**Ticket search on GitHub Actions.** Add the repository secret `MONGODB_URI`.
+[`refill-pool.yml`](.github/workflows/refill-pool.yml) then runs on a schedule, because checking a project can need more
+memory than a free server has.
 
-1. Add New → Project → pick this repository, and set the root directory to `client`.
-2. Add the environment variable `VITE_API_BASE_URL` with the Render address of the API,
-   e.g. `https://onward-api.onrender.com`. Vercel reads [`client/vercel.json`](client/vercel.json).
-
-On Render's free plan the server sleeps when idle and its disk is temporary, so sessions and records
-reset when it restarts. Set `MONGODB_URI` to keep them in MongoDB (check it with `npm run check:db` in `server/`).
+</details>
 
 ## Project structure
 
+<details>
+<summary><b>Show the folders</b></summary>
+
 ```
-onward/
-├── client/                    React web app
-│   └── src/
-│       ├── api/               every network call lives here
-│       ├── components/        shared UI (buttons, cards, chat panel, layout)
-│       ├── features/          one folder per page: landing, briefing, codespace, review, record
-│       ├── hooks/             shared React hooks
-│       └── lib/               constants and helpers
-├── server/                    Express API
-│   ├── private/               issue manifests and hidden tests (never sent to students)
-│   ├── src/
-│   │   ├── config/            environment validation
-│   │   ├── routes/            URL → controller mapping
-│   │   ├── controllers/       HTTP in, HTTP out, no business rules
-│   │   ├── services/          business logic, including services/ai for the three AI roles
-│   │   ├── prompts/           prompt templates as Markdown files
-│   │   ├── schemas/           zod schemas for requests and AI output
-│   │   ├── middleware/        validation, rate limits, error handling
-│   │   └── store/             JSON-file persistence (swappable for a database)
-│   └── tests/                 unit and API tests
-├── simulations/
-│   ├── pulsewave/ nestly/ taskflow/ meditrack/    frontend apps (vanilla JS)
-│   └── shopsphere/ ledgerly/ ridewise/ libris/    backend services (Node)
-├── docs/                      architecture, AI roles, API and security notes
-└── scripts/                   developer scripts
+client/src/
+  features/            one folder per page: landing, opensource, briefing, codespace, review, record, tasks, profile
+  api/                 every network call
+  components/          shared interface parts
+server/
+  src/services/
+    discovery/         searching, screening and classifying GitHub projects
+    opensource/        proving a fix and turning it into a ticket
+    sandbox/           the isolated engine and the test tools inside it
+    ai/                manager, teammates, reviewer and their prepared answers
+    voice.service.js   speaking and listening
+  src/prompts/         every prompt, as Markdown
+  private/             practice hints, hidden tests and answers, never sent to students
+  vscode/              the VS Code extension
+  tests/               unit and API tests
+simulations/           the 8 practice codebases
+docs/                  architecture, AI roles, API, security
 ```
+
+</details>
+
+## What it does not do yet
+
+- **Isolation is not perfect.** In open-source tickets, a student's code shares an engine with the tests, so a determined
+  student could tamper with a result. The reviewer still sees the change. Practice tickets run in a separate process, not
+  a container.
+- **Real fixes are public.** A student could find the original on GitHub.
+- **Outside help is invisible.** The independence score counts only help asked for on OnWard.
+- **The hidden tests and answers of practice tickets are in this repository**, so that judges can run it. A production
+  version would keep them apart.
+- **The free server is small.** The first visit after a quiet spell can be slow, and so can tests of larger projects.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): request flow, session lifecycle, scoring
-- [AI roles](docs/ai-roles.md): what each AI role can and cannot see
-- [API reference](docs/api.md): every endpoint with examples
-- [Security](docs/security.md): secrets, sandboxing and known limits
-
-## Roadmap
-
-- More roles: Frontend Developer, Data Analyst, DevOps Engineer
-- More simulations and a contributor guide for adding issues
-- Database storage and student accounts
-- Stronger sandboxing (containers) for student code
-- College dashboards to run cohort-wide virtual internships
+[Architecture](docs/architecture.md) · [AI roles](docs/ai-roles.md) · [API](docs/api.md) · [Security](docs/security.md)
 
 ## License
 
-[MIT](LICENSE)
+Open-source tickets belong to their projects. OnWard uses only projects with an MIT, Apache-2.0, ISC or BSD licence,
+names and links the project on every ticket, and sends nothing back to it.
+
+OnWard itself is under the [MIT licence](LICENSE).
