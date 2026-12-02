@@ -2,6 +2,9 @@ import { ArrowRight, ExternalLink, Loader2, Scale, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { discoveryApi } from '../../api/discoveryApi.js';
+import CoinIcon from '../../components/coins/CoinIcon.jsx';
+import { openSignIn } from '../../lib/account.js';
+import { PRICES, refreshCoins } from '../../lib/coins.js';
 import { DIFFICULTY_LABELS } from '../../lib/constants.js';
 import { pathForSession } from '../../lib/sessionRoutes.js';
 
@@ -69,14 +72,18 @@ function TicketRow({ ticket }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Work already begun continues free; a new start of this exact ticket costs coins.
+  const continuing = ticket.session && ticket.session.status !== 'submitted';
 
   async function start() {
     setBusy(true);
     setError(null);
     try {
       const { session } = await discoveryApi.startTicket(ticket.id);
+      if (!continuing) refreshCoins();
       return navigate(pathForSession(session));
     } catch (startError) {
+      if (startError.code === 'SIGN_IN_REQUIRED') openSignIn('/open-source');
       setError(startError);
       return setBusy(false);
     }
@@ -101,6 +108,12 @@ function TicketRow({ ticket }) {
           className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-ink hover:bg-accent-strong disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           {ACTIONS[ticket.session?.status] ?? 'Start'}
+          {!continuing && (
+            <span className="flex items-center gap-1 tabular-nums" title={`Choosing this ticket takes ${PRICES.pick} coins`}>
+              <CoinIcon size={15} />
+              {PRICES.pick}
+            </span>
+          )}
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ArrowRight className="size-4" aria-hidden />}
         </button>
       </div>

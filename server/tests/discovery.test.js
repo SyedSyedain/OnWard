@@ -68,7 +68,7 @@ beforeEach(() => {
   for (const entry of repositoriesCollection.filter(() => true)) repositoriesCollection.delete(entry.id);
   for (const collection of [ticketsCollection, sessionsCollection, workspacesCollection]) for (const entry of collection.filter(() => true)) collection.delete(entry.id);
   // A search by hand costs coins; these tests are about searching, so the account has plenty.
-  coinsCollection.save({ id: 'usr_1', balance: 1000, entries: [], earnedFor: [], solvedDays: [] });
+  coinsCollection.save({ id: 'usr_1', balance: 1000, entries: [], earnedFor: [], solvedDays: [], welcomed: 500 });
 });
 
 after(() => {
@@ -159,9 +159,25 @@ test('a ticket is solved in the workspace, saved, and survives losing the disk',
   assert.notEqual(chosen[0].simulationId, chosen[1].simulationId, 'a new one while there is one');
   assert.equal((await call('POST', '/discovery/tickets/oss_0000000000000000/sessions')).status, 404);
   assert.equal((await call('POST', '/discovery/tickets/nonsense/sessions')).status, 400);
+  assert.equal((await call('POST', `/discovery/tickets/${ticketId}/sessions`, null, null)).status, 401, 'guests get a random one instead');
+  // A second student, who has not had this ticket: choosing it costs 25 coins.
+  usersCollection.save({ id: 'usr_2', provider: 'github', name: 'Ravi', login: 'ravi' });
+  loginsCollection.save({ id: createHash('sha256').update('token2').digest('hex'), userId: 'usr_2', expiresAt: Date.now() + 1e7 });
+  const ravi = 'onward_login=token2';
+  const raviCoins = async () => (await call('GET', '/coins', null, ravi)).body.balance;
+  assert.equal(await raviCoins(), 500);
+  const picked = await call('POST', `/discovery/tickets/${ticketId}/sessions`, null, ravi);
+  assert.equal(picked.status, 201);
+  assert.equal(await raviCoins(), 475, 'an exact ticket costs 25 coins');
+  assert.equal((await call('POST', `/discovery/tickets/${ticketId}/sessions`, null, ravi)).body.session.id, picked.body.session.id);
+  assert.equal(await raviCoins(), 475, 'continuing is free');
+
+  const coinsNow = async () => (await call('GET', '/coins')).body.balance;
+  const before = await coinsNow();
   const { body: { session } } = await call('POST', `/discovery/tickets/${ticketId}/sessions`);
   assert.equal(session.source.license, 'MIT');
   assert.equal((await call('POST', `/discovery/tickets/${ticketId}/sessions`)).body.session.id, session.id, 'continues the same work');
+  assert.equal(await coinsNow(), before, 'work begun from a random pick continues free');
   const at = `/sessions/${session.id}`;
   assert.equal((await call('GET', at, null, null)).status, 403);
 

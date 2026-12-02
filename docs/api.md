@@ -37,9 +37,9 @@ Hints, hidden tests and solutions stay on the server.
 ### `GET /coins`
 
 Signed-in only. `{ "balance", "entries": [{ "at", "amount", "reason", "label", "detail"? }], "prices": { "skip", "pick", "search" } }`.
-A new account starts with 50. Coins come only from solved tickets, once per ticket (10 / 20 / 40 by difficulty, double for open
+A new account starts with 500 (accounts that got 50 before receive the difference once). Coins come only from solved tickets, once per ticket (10 / 20 / 40 by difficulty, double for open
 source, +10 with no hints, +5 when the first test run passes, +15 for solving on three days in a row; at most 200 a day).
-They are spent on choosing a ticket (25), skipping one (10) and searching GitHub by hand (30). Coins never change a score or a
+They are spent on choosing an exact ticket, OnWard or open source (25), skipping one (10) and searching GitHub by hand (30). Coins never change a score or a
 work record. Spending more than the balance is `402 NOT_ENOUGH_COINS`, and coins taken for something that then fails are given back.
 
 ## Sessions
@@ -150,7 +150,8 @@ had. `201 { "session": Session }`, or an error when none is ready.
 
 ### `POST /discovery/tickets/:ticketId/sessions`
 
-Starts the ticket. Signed in, it returns the unfinished session on it when there is one: `201 { "session": Session }`. From then on it is an
+Signed-in only (`401 SIGN_IN_REQUIRED`; guests get a random ticket from `POST /discovery/sessions`). Starts this exact ticket for
+25 coins, or returns the unfinished session on it for free when there is one: `201 { "session": Session }`. From then on it is an
 ordinary session; `session.source` credits the project (`fullName`, `url`, `license`). `404 TICKET_NOT_FOUND`.
 
 ### `GET /tasks`

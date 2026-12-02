@@ -50,7 +50,7 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const wallet = useCoins(user);
-  // Paying coins for the exact ticket, instead of a random one. OnWard tickets only.
+  // Paying coins for the exact ticket, OnWard or open source, instead of a random one for free.
   const [choosing, setChoosing] = useState(false);
   const [tickets, setTickets] = useState([]);
   const [chosenKey, setChosenKey] = useState('');
@@ -92,13 +92,33 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
       .catch(() => {});
   }, [open, user?.id]);
 
+  // The tickets to choose from: OnWard's own, or the ready open-source ones for the role and language.
   useEffect(() => {
     if (!open || !choosing) return;
-    simulationsApi
-      .tickets(roleId)
-      .then((data) => setTickets(data.tickets))
-      .catch(() => setTickets([]));
-  }, [open, choosing, roleId]);
+    setTickets([]);
+    const load =
+      source === 'open-source'
+        ? discoveryApi.get({ roleId, language }).then((data) =>
+            data.repositories.flatMap((repo) =>
+              repo.tickets.map((ticket) => ({
+                key: ticket.id,
+                group: repo.fullName,
+                label: ticket.title,
+                difficulty: ticket.level,
+              })),
+            ),
+          )
+        : simulationsApi.tickets(roleId).then((data) =>
+            data.tickets.map((ticket) => ({
+              key: `${ticket.simulationId}:${ticket.issueId}`,
+              group: ticket.simulationName,
+              label: `${ticket.issueId} · ${ticket.title}`,
+              difficulty: ticket.difficulty,
+              chosen: { simulationId: ticket.simulationId, issueId: ticket.issueId },
+            })),
+          );
+    load.then(setTickets).catch(() => setTickets([]));
+  }, [open, choosing, roleId, source, language]);
 
   const roleApps = simulations.filter((simulation) => simulation.roleId === roleId);
   const ticketCount = roleApps.reduce((total, simulation) => total + simulation.issueCount, 0);
@@ -109,8 +129,8 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
   const noneReady = readyHere !== null && readyHere[difficulty] === 0;
 
   const choosable = tickets.filter((ticket) => ticket.difficulty === difficulty);
-  const chosen = choosable.find((ticket) => `${ticket.simulationId}:${ticket.issueId}` === chosenKey);
-  const picking = choosing && !openSource && Boolean(user);
+  const chosen = choosable.find((ticket) => ticket.key === chosenKey);
+  const picking = choosing && Boolean(user);
   const cannotAfford = picking && wallet !== null && wallet.balance < PRICES.pick;
 
   async function handleSubmit(event) {
@@ -119,14 +139,17 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
     setError(null);
     try {
       const name = studentName.trim().length >= 2 ? studentName.trim() : 'Guest';
-      const { session } = openSource
-        ? await discoveryApi.startAny({ studentName: name, difficulty, roleId, language })
-        : await sessionsApi.create({
-            studentName: name,
-            difficulty,
-            roleId,
-            ...(picking && chosen && { chosen: { simulationId: chosen.simulationId, issueId: chosen.issueId } }),
-          });
+      const { session } =
+        picking && openSource
+          ? await discoveryApi.startTicket(chosen.key)
+          : openSource
+            ? await discoveryApi.startAny({ studentName: name, difficulty, roleId, language })
+            : await sessionsApi.create({
+                studentName: name,
+                difficulty,
+                roleId,
+                ...(picking && chosen && { chosen: chosen.chosen }),
+              });
       if (picking) refreshCoins();
       navigate(pathForSession(session));
     } catch (createError) {
@@ -266,7 +289,7 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
           </p>
         )}
 
-        {!openSource && user && (
+        {user && (
           <div className="pick">
             <label className="pick__toggle">
               <input type="checkbox" checked={choosing} onChange={(event) => setChoosing(event.target.checked)} />
@@ -281,15 +304,15 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
                   <span className="field__label">Ticket</span>
                   <select required value={chosen ? chosenKey : ''} onChange={(event) => setChosenKey(event.target.value)}>
                     <option value="" disabled>
-                      {choosable.length ? 'Pick one' : 'Loading tickets…'}
+                      {choosable.length ? 'Pick one' : tickets.length ? 'None at this difficulty' : 'Loading tickets…'}
                     </option>
-                    {[...new Set(choosable.map((ticket) => ticket.simulationName))].map((name) => (
-                      <optgroup key={name} label={name}>
+                    {[...new Set(choosable.map((ticket) => ticket.group))].map((group) => (
+                      <optgroup key={group} label={group}>
                         {choosable
-                          .filter((ticket) => ticket.simulationName === name)
+                          .filter((ticket) => ticket.group === group)
                           .map((ticket) => (
-                            <option key={ticket.issueId} value={`${ticket.simulationId}:${ticket.issueId}`}>
-                              {ticket.issueId} · {ticket.title}
+                            <option key={ticket.key} value={ticket.key}>
+                              {ticket.label}
                             </option>
                           ))}
                       </optgroup>

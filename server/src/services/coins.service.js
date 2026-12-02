@@ -10,11 +10,14 @@ import { AppError } from '../lib/AppError.js';
 import { loading } from '../middleware/storage.js';
 import { coinsCollection } from '../store/index.js';
 
-/** A new account starts with enough to try each thing once. */
-export const WELCOME = 50;
+/** A new account starts with enough to try everything a few times. */
+export const WELCOME = 500;
+/** What wallets made before the welcome was raised were given. */
+const FIRST_WELCOME = 50;
 
 export const PRICES = Object.freeze({
   skip: 10,
+  // An exact ticket, OnWard or open source. A random one is free.
   pick: 25,
   search: 30,
 });
@@ -46,10 +49,19 @@ export const loadWallet = (userId) => loading(() => coinsCollection.load(userId)
 /** The wallet, made on first use with the welcome coins. */
 function wallet(userId) {
   const existing = coinsCollection.get(userId);
-  if (existing) return existing;
-  const fresh = { id: userId, balance: 0, entries: [], earnedFor: [], solvedDays: [] };
+  if (existing) return topUp(existing);
+  const fresh = { id: userId, balance: 0, entries: [], earnedFor: [], solvedDays: [], welcomed: WELCOME };
   add(fresh, { amount: WELCOME, reason: 'welcome' });
   return coinsCollection.save(fresh);
+}
+
+/** A wallet from before the welcome was raised gets the difference, once. */
+function topUp(existing) {
+  const welcomed = existing.welcomed ?? FIRST_WELCOME;
+  if (welcomed >= WELCOME) return existing;
+  add(existing, { amount: WELCOME - welcomed, reason: 'welcome', detail: `the welcome is now ${WELCOME}` });
+  existing.welcomed = WELCOME;
+  return coinsCollection.save(existing);
 }
 
 function add(target, { amount, reason, detail, sessionId }) {

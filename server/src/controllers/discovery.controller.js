@@ -1,8 +1,9 @@
 import { loadTickets } from '../services/auth/account.service.js';
 import * as discovery from '../services/discovery/discovery.service.js';
-import { countReady } from '../services/opensource/tickets.service.js';
+import { AppError } from '../lib/AppError.js';
+import { countReady, loadTicket, sessionOn } from '../services/opensource/tickets.service.js';
 import { loadWallet, spend } from '../services/coins.service.js';
-import { openSourceSession, pickOpenSourceSession, toPublicSession } from '../services/session.service.js';
+import { SESSION_STATUS, openSourceSession, paidFor, pickOpenSourceSession, toPublicSession } from '../services/session.service.js';
 
 export async function getDiscovery(req, res) {
   res.set('Cache-Control', 'no-store').json(await discovery.getDiscovery(req.valid.query, req.user));
@@ -26,8 +27,17 @@ export async function startAnyTicket(req, res) {
   res.status(201).json({ session: toPublicSession(session) });
 }
 
+/**
+ * An exact open-source ticket costs coins, as an exact OnWard ticket does; a random one (above) is free.
+ * Continuing work already begun on it is free.
+ */
 export async function startTicket(req, res) {
-  if (req.user) await loadTickets(req.user.id);
-  const session = await openSourceSession(req.valid.params.ticketId, req.user);
+  if (!req.user) throw new AppError(401, 'SIGN_IN_REQUIRED', 'Sign in to choose a ticket. A random one from Start a simulation is free.');
+  const { ticketId } = req.valid.params;
+  await loadTickets(req.user.id);
+  const ticket = await loadTicket(ticketId);
+  const begun = sessionOn(ticketId, req.user.id);
+  const continuing = begun && begun.status !== SESSION_STATUS.SUBMITTED;
+  const session = await paidFor(continuing ? null : req.user, 'pick', ticket.fullName, () => openSourceSession(ticketId, req.user));
   res.status(201).json({ session: toPublicSession(session) });
 }

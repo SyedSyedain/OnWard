@@ -120,7 +120,8 @@ export default function OpenSourcePage() {
         </section>
         {user && wallet && (
           <p className="mt-2 text-[13px] text-muted">
-            A search takes {PRICES.search} coins, only when it starts. You have {wallet.balance}.
+            A search takes {PRICES.search} coins, only when it starts. Starting a ticket below takes {PRICES.pick}; a random one
+            from Start a simulation is free. You have {wallet.balance}.
           </p>
         )}
 

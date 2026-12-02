@@ -22,6 +22,8 @@ Object.assign(process.env, {
 });
 
 const { createApp } = await import('../src/app.js');
+const { coinsCollection } = await import('../src/store/index.js');
+const { getWallet } = await import('../src/services/coins.service.js');
 
 const solution = path.resolve(import.meta.dirname, '../private/shopsphere/solutions/SS-101/src/services/productService.js');
 const realFetch = globalThis.fetch;
@@ -62,9 +64,14 @@ async function call(method, route, body, as = cookie) {
 }
 
 const balance = async () => (await call('GET', '/coins')).body.balance;
+/** Leaves `amount` coins in the test account, to reach the "not enough" case without many purchases. */
+async function setBalance(amount) {
+  const { user } = (await call('GET', '/auth/me')).body;
+  coinsCollection.save({ ...coinsCollection.get(user.id), balance: amount });
+}
 
-test('a new account starts with 50 coins; guests have no wallet', async () => {
-  assert.equal(await balance(), 50);
+test('a new account starts with 500 coins; guests have no wallet', async () => {
+  assert.equal(await balance(), 500);
   assert.equal((await call('GET', '/coins', null, null)).status, 401);
 });
 
@@ -81,20 +88,21 @@ test('choosing, skipping, and earning by solving', async () => {
   const picked = await call('POST', '/sessions', { studentName: 'Coin Tester', difficulty: 'easy', roleId: 'backend-developer', chosen });
   assert.equal(picked.status, 201);
   assert.equal(picked.body.session.ticket.issueId, 'SS-101');
-  assert.equal(await balance(), 25);
+  assert.equal(await balance(), 475);
 
   const wrongRole = await call('POST', '/sessions', { studentName: 'Coin Tester', difficulty: 'easy', roleId: 'frontend-developer', chosen });
   assert.equal(wrongRole.status, 400);
-  assert.equal(await balance(), 25, 'a refused choice takes nothing');
+  assert.equal(await balance(), 475, 'a refused choice takes nothing');
 
   const skipped = await call('POST', `/sessions/${picked.body.session.id}/skip`);
   assert.equal(skipped.status, 201);
   assert.notEqual(skipped.body.session.ticket.issueId, 'SS-101');
-  assert.equal(await balance(), 15);
+  assert.equal(await balance(), 465);
   const tasks = (await call('GET', '/tasks')).body.tasks;
   assert.ok(!tasks.some((task) => task.id === picked.body.session.id), 'a skipped ticket leaves My tasks');
 
-  // 15 coins: one more skip, then the next is refused with the balance unchanged.
+  // With 15 coins left: one more skip, then the next is refused with the balance unchanged.
+  await setBalance(15);
   const again = await call('POST', `/sessions/${skipped.body.session.id}/skip`);
   assert.equal(again.status, 201);
   const refused = await call('POST', `/sessions/${again.body.session.id}/skip`);
@@ -116,6 +124,7 @@ test('choosing, skipping, and earning by solving', async () => {
   // 10 easy + 10 no hints + 5 first run; a streak needs three days.
   assert.equal(coins.total, 25);
   assert.equal(await balance(), 30);
+  assert.equal((await call('POST', `/sessions/${id}/submission`)).status, 409, 'a ticket is submitted, and earns, once');
 
   const { body: record } = await call('GET', `/records/${submitted.body.session.result.recordId}`);
   assert.ok(!/"coins?"/.test(JSON.stringify(record)), 'coins are not part of the signed record');
@@ -142,6 +151,7 @@ test('coins taken for something that then fails are given back', async () => {
 
 test('a search by hand costs 30 coins, and a refused one costs nothing', async () => {
   const request = { roleId: 'backend-developer', language: 'javascript' };
+  await setBalance(40);
   const before = await balance();
   assert.equal((await call('POST', '/discovery', request, null)).status, 401);
   const started = await call('POST', '/discovery', request);
@@ -150,4 +160,10 @@ test('a search by hand costs 30 coins, and a refused one costs nothing', async (
   const short = await call('POST', '/discovery', { ...request, language: 'typescript' });
   assert.equal(short.status, 402);
   assert.equal(await balance(), before - 30);
+});
+
+test('an account from before the 500 welcome gets the difference once', async () => {
+  coinsCollection.save({ id: 'usr_early', balance: 20, entries: [], earnedFor: [], solvedDays: [] });
+  assert.equal((await getWallet('usr_early')).balance, 470);
+  assert.equal((await getWallet('usr_early')).balance, 470, 'only once');
 });
