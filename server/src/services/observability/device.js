@@ -25,5 +25,6 @@ export function deviceOf(req, id = readCookie(req, deviceCookieName)) {
   if (id && DEVICE_ID.test(id)) return { key: hash(`id:${id}`), kind };
   // A browser reports itself right after its first requests; counting those as well would count it twice.
   if (kind === 'desktop' || kind === 'phone' || kind === 'tablet') return { key: null, kind };
-  return { key: hash(`agent:${req.ip}:${req.get('Authorization') ?? ''}:${req.get('User-Agent') ?? ''}`), kind };
+  // Not the address: behind the hosts' proxies it changes from one request to the next.
+  return { key: hash(`agent:${req.get('Authorization') ?? ''}:${req.get('User-Agent') ?? ''}`), kind };
 }

@@ -11,6 +11,7 @@ Object.assign(process.env, { NODE_ENV: 'test', DATA_DIRECTORY: dataDirectory, MO
 const { createApp } = await import('../src/app.js');
 const { createMetrics, percentile } = await import('../src/services/observability/metrics.js');
 const { actionOf } = await import('../src/services/observability/actions.js');
+const { deviceOf } = await import('../src/services/observability/device.js');
 
 let server;
 let baseUrl;
@@ -115,4 +116,11 @@ test('every address of the API has a name, and tokens in links are not kept', ()
   const routes = fs.readFileSync(new URL('../src/routes/index.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/routes/sessions.routes.js', import.meta.url), 'utf8');
   const named = [...routes.matchAll(/Router\.(get|post|put|delete)\('([^']+)'/g)].length;
   assert.ok(named >= 30);
+});
+
+test('a tool without a browser is one device, whichever proxy address it comes through', () => {
+  const tool = (ip, key = 'abc') => ({ ip, headers: {}, get: (name) => ({ 'User-Agent': 'curl/8', Authorization: `Bearer ${key}` })[name] });
+  assert.equal(deviceOf(tool('10.0.0.1')).key, deviceOf(tool('10.0.0.2')).key);
+  assert.notEqual(deviceOf(tool('10.0.0.1')).key, deviceOf(tool('10.0.0.1', 'other')).key);
+  assert.equal(deviceOf(tool('10.0.0.1')).kind, 'vscode');
 });
