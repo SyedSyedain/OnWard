@@ -1502,3 +1502,23 @@
   width: 16px;
   height: 16px;
 }
+
+/* A quiet line under the hero buttons, so the manual search is found without scrolling. */
+.hero__search {
+  justify-self: start;
+  align-self: start;
+  margin-top: calc(-1 * var(--space-xs));
+  position: relative;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hero__search svg {
+  width: 16px;
+  height: 16px;
+}
+.hero__search:hover svg {
+  transform: none;
+}

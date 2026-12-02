@@ -1,4 +1,5 @@
-import { ArrowRight, Check, GitBranch } from 'lucide-react';
+import { ArrowRight, Check, GitBranch, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { DEMO_CHECKS, HERO_STEPS } from '../content.js';
 import { FINAL_STEP, phaseOf, useBenchDemo } from '../hooks/useBenchDemo.js';
 import BenchDemo from './BenchDemo.jsx';
@@ -49,6 +50,10 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
               </span>
             </button>
           </div>
+          <Link to="/open-source" className="text-button hero__search settle" style={{ '--i': 6 }}>
+            <Search aria-hidden="true" />
+            Search GitHub repos manually
+          </Link>
           <StepGuide demo={demo} />
         </div>
 
