@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Activity } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { ROLES } from '../../lib/constants.js';
 import { openSignIn } from '../../lib/account.js';
 import { guestProfile, useProfile } from '../../lib/profile.js';
@@ -8,6 +9,7 @@ import HomeLink from './HomeLink.jsx';
 /** The dark OnWard bar above the briefing and results pages: logo, where you are, and the page's actions. */
 export default function AppBar({ session, note, children }) {
   const { user, profile: saved, history } = useProfile();
+  const onDashboard = useLocation().pathname.startsWith('/observability');
   const profile = saved ?? guestProfile(history);
   const role = session ? (ROLES.find((item) => item.id === session.roleId)?.title ?? session.roleId) : null;
 
@@ -29,6 +31,12 @@ export default function AppBar({ session, note, children }) {
           <span className="hidden rounded-full bg-ink-2 px-4 py-1.5 text-sm text-paper-3 lg:inline">{note}</span>
         )}
         {children}
+        {!onDashboard && (
+          <Link to="/observability" className="bar-button" title="Live monitoring">
+            <Activity aria-hidden />
+            <span className="max-sm:sr-only">Monitoring</span>
+          </Link>
+        )}
         {!session && (
           <Link
             to="/open-source"

@@ -853,6 +853,10 @@
   }
 }
 @media (max-width: 40rem) {
+  /* No room beside the logo on a phone: the footer and the bar on the other pages still lead there. */
+  .nav__monitoring {
+    display: none;
+  }
   .nav:not(.nav--side) {
     width: max-content;
   }

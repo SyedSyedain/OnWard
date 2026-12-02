@@ -48,6 +48,9 @@ export default function LandingNav({ inert }) {
       {/* The student's own pages sit apart, in the top right corner. */}
       <nav className={`nav nav--side ${raised ? 'is-raised' : ''}`} aria-label="Your pages" inert={inert}>
         <div className="nav__bar nav__bar--side">
+          <Link to="/observability" className="key key--small nav__resume nav__monitoring">
+            Monitoring
+          </Link>
           <Link to="/tasks" className="key key--small nav__resume">
             My tasks
           </Link>
