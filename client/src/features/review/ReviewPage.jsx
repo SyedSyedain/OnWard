@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import CoinIcon from '../../components/coins/CoinIcon.jsx';
 import AppBar from '../../components/layout/AppBar.jsx';
 import { ScoreRing, ScoreSplit, SkillRadar, Stat, gradeFor } from '../../components/score/ScoreVisuals.jsx';
 import PageState from '../../components/ui/PageState.jsx';
@@ -75,6 +76,7 @@ export default function ReviewPage() {
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{gradeFor(score.total, resolved)}</h1>
           <p className="mt-1 line-clamp-2 text-sm text-muted">{session.ticket.title}</p>
+          <EarnedCoins coins={session.result.coins} />
           <div className="mt-6 w-full text-left">
             <ScoreSplit score={score} />
           </div>
@@ -216,4 +218,25 @@ function minutesSpent(session) {
 function questionsAsked(session) {
   const mine = (messages) => messages.filter((message) => message.author === 'student').length;
   return mine(session.managerMessages) + mine(session.teammateMessages);
+}
+
+/** What the ticket earned, apart from the score: coins never change it. */
+function EarnedCoins({ coins }) {
+  if (!coins) return null;
+  if (coins.total === 0) {
+    return (
+      <p className="mt-3 text-xs text-muted">
+        {coins.already ? 'This ticket earned its coins the first time.' : 'Today\u2019s coin limit is reached.'}
+      </p>
+    );
+  }
+  return (
+    <Link
+      to="/profile#coins"
+      title={coins.parts.map((part) => `${part.label}: +${part.amount}`).join('\n')}
+      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      <CoinIcon size={18} />+{coins.total} coins
+    </Link>
+  );
 }

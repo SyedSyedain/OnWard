@@ -3,7 +3,10 @@ import { BASE_URL, download, request, upload } from './httpClient.js';
 const sessionPath = (sessionId) => `/sessions/${encodeURIComponent(sessionId)}`;
 
 export const sessionsApi = {
-  create: ({ studentName, difficulty, roleId }) => request('POST', '/sessions', { studentName, difficulty, roleId }),
+  /** With `chosen` ({ simulationId, issueId }), a signed-in student pays coins for that exact ticket. */
+  create: ({ studentName, difficulty, roleId, chosen }) => request('POST', '/sessions', { studentName, difficulty, roleId, chosen }),
+  /** Swaps an unstarted ticket for another of the same kind, for coins. */
+  skip: (sessionId) => request('POST', `/sessions/${encodeURIComponent(sessionId)}/skip`),
   get: (sessionId) => request('GET', sessionPath(sessionId)),
   askManager: (sessionId, message) => request('POST', `${sessionPath(sessionId)}/manager/messages`, { message }),
   startWork: (sessionId) => request('POST', `${sessionPath(sessionId)}/workspace`),

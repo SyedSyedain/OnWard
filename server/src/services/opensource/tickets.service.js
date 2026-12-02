@@ -187,8 +187,8 @@ export async function countReady() {
 }
 
 /** A ready ticket at this level, preferably one the student has not had. Null when there is none. */
-export async function pickReady({ roleId, language, difficulty }, seen = new Set()) {
-  const ready = (await loadTicketsFor(`${roleId}:${language}`)).filter((ticket) => ticket.level === difficulty);
+export async function pickReady({ roleId, language, difficulty }, seen = new Set(), avoid = null) {
+  const ready = (await loadTicketsFor(`${roleId}:${language}`)).filter((ticket) => ticket.level === difficulty && ticket.id !== avoid);
   const fresh = ready.filter((ticket) => !seen.has(ticket.id));
   const pool = fresh.length > 0 ? fresh : ready;
   return pool[Math.floor(Math.random() * pool.length)] ?? null;

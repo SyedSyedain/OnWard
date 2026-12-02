@@ -4,3 +4,8 @@ import * as issueCatalog from '../services/issueCatalog.service.js';
 export function listSimulations(req, res) {
   res.json({ simulations: issueCatalog.listSimulations() });
 }
+
+/** Titles to choose from when a student pays to pick a ticket. Hints, tests and fixes stay on the server. */
+export function listTickets(req, res) {
+  res.json({ tickets: issueCatalog.listTickets(req.valid.query.roleId) });
+}

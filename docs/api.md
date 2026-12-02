@@ -27,6 +27,21 @@ What the live monitoring page (`/observability`) shows, measured from real reque
 The codebases students can be placed in, without any ticket details:
 `{ "simulations": [{ "id", "name", "roleId", "description", "issueCount" }] }`.
 
+### `GET /simulations/tickets?roleId=backend-developer`
+
+Ticket titles of a role, for choosing one with coins: `{ "tickets": [{ "simulationId", "simulationName", "issueId", "title", "area", "difficulty" }] }`.
+Hints, hidden tests and solutions stay on the server.
+
+## Coins
+
+### `GET /coins`
+
+Signed-in only. `{ "balance", "entries": [{ "at", "amount", "reason", "label", "detail"? }], "prices": { "skip", "pick", "search" } }`.
+A new account starts with 50. Coins come only from solved tickets, once per ticket (10 / 20 / 40 by difficulty, double for open
+source, +10 with no hints, +5 when the first test run passes, +15 for solving on three days in a row; at most 200 a day).
+They are spent on choosing a ticket (25), skipping one (10) and searching GitHub by hand (30). Coins never change a score or a
+work record. Spending more than the balance is `402 NOT_ENOUGH_COINS`, and coins taken for something that then fails are given back.
+
 ## Sessions
 
 ### `POST /sessions`
@@ -40,6 +55,14 @@ Creates a session and its ticket.
 `difficulty` is `easy`, `medium` or `hard`. `roleId` is `frontend-developer` or `backend-developer`
 (default `backend-developer`); the server picks a codebase for that role with a ticket at that
 difficulty. Returns `201 { "session": Session }`.
+
+Signed in, `"chosen": { "simulationId", "issueId" }` picks that exact ticket for 25 coins instead of a random one.
+The submitted session's `result.coins` says what the ticket earned.
+
+### `POST /sessions/:sessionId/skip`
+
+Signed-in owner only, before work starts. Swaps the ticket for another of the same kind for 10 coins: `201 { "session": Session }`.
+The old one leaves My tasks.
 
 ### `GET /sessions/:sessionId`
 
@@ -112,7 +135,8 @@ hidden checks and, when signed in, the student's own `session` on it. The pull r
 
 ### `POST /discovery`
 
-Signed-in only. `{ "roleId", "language" }`. Starts a background search and returns `202` with the same body as above.
+Signed-in only. `{ "roleId", "language" }`. Starts a background search for 30 coins and returns `202` with the same body as above.
+The coins are taken only when a search starts; joining one that is already running is free.
 `409 SEARCHED_RECENTLY` within ten minutes of the last one, `409 POOL_FULL` when 15 tickets are ready, `409 DISCOVERY_NOT_CONFIGURED` without `GITHUB_DISCOVERY_TOKEN`.
 
 ### `GET /discovery/ready`

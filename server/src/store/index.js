@@ -25,7 +25,10 @@ export const discoveryCollection = collection('discovery', 'discovery.json');
 /** Past fixes of those repositories that were proven in the sandbox (with `key`, as above). */
 export const ticketsCollection = collection('oss_tickets', 'oss_tickets.json');
 
-const all = [ticketsCollection, repositoriesCollection, discoveryCollection, sessionsCollection, recordsCollection, usersCollection, loginsCollection, workspacesCollection];
+/** One wallet per account: the coin balance and its history. */
+export const coinsCollection = collection('coins', 'coins.json');
+
+const all = [coinsCollection, ticketsCollection, repositoriesCollection, discoveryCollection, sessionsCollection, recordsCollection, usersCollection, loginsCollection, workspacesCollection];
 
 /** Resolves once everything saved so far is safely stored. */
 export function flushWrites(timeoutMs = 8_000) {

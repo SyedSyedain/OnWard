@@ -4,6 +4,7 @@ import { ROLES } from '../../lib/constants.js';
 import { openSignIn } from '../../lib/account.js';
 import { guestProfile, useProfile } from '../../lib/profile.js';
 import Avatar from '../account/Avatar.jsx';
+import CoinCount from '../coins/CoinCount.jsx';
 import HomeLink from './HomeLink.jsx';
 
 /** The dark OnWard bar above the briefing and results pages: logo, where you are, and the page's actions. */
@@ -28,7 +29,7 @@ export default function AppBar({ session, note, children }) {
         )}
         <span className="flex-1" />
         {note && (
-          <span className="hidden rounded-full bg-ink-2 px-4 py-1.5 text-sm text-paper-3 lg:inline">{note}</span>
+          <span className="hidden rounded-full bg-ink-2 px-4 py-1.5 text-sm text-paper-3 2xl:inline">{note}</span>
         )}
         {children}
         {!onDashboard && (
@@ -45,6 +46,7 @@ export default function AppBar({ session, note, children }) {
             Open source
           </Link>
         )}
+        <CoinCount user={user} />
         {user && (
           <Link
             to="/tasks"

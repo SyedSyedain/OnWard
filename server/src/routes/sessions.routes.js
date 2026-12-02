@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
 import * as controller from '../controllers/sessions.controller.js';
-import { requireSessionAccess } from '../middleware/account.js';
+import { requireSessionAccess, requireUser } from '../middleware/account.js';
 import { aiLimiter, copyLimiter, sessionLimiter, testRunLimiter, voiceLimiter } from '../middleware/rateLimiters.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -21,6 +21,7 @@ sessionsRouter.param('sessionId', requireSessionAccess);
 
 sessionsRouter.post('/', sessionLimiter, validate('body', createSessionBody), controller.createSession);
 sessionsRouter.get('/:sessionId', controller.getSession);
+sessionsRouter.post('/:sessionId/skip', requireUser, sessionLimiter, controller.skipSession);
 
 sessionsRouter.post('/:sessionId/manager/messages', aiLimiter, validate('body', chatMessageBody), controller.sendManagerMessage);
 sessionsRouter.post('/:sessionId/workspace', controller.startWork);

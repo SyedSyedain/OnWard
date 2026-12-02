@@ -13,6 +13,7 @@ import { suggestedQuestions } from './ai/questionBank.js';
 import * as teammate from './ai/teammate.service.js';
 import * as workspace from './workspace.service.js';
 import * as openSource from './opensource/tickets.service.js';
+import * as coins from './coins.service.js';
 
 const BREAK_MS = 10 * 60 * 1000;
 
@@ -22,12 +23,59 @@ export const SESSION_STATUS = Object.freeze({
   SUBMITTED: 'submitted',
 });
 
-/** A signed-in student's ticket carries their account and its name; a guest's carries the name they typed. */
-export async function createSession({ studentName, difficulty, roleId }, user = null) {
-  const { simulationId, issue } = issueCatalog.pickTicket(roleId, difficulty, user ? ticketsSeenBy(user.id) : undefined);
-  const simulationName = issueCatalog.getSimulationName(simulationId);
-  const ticket = await manager.writeTicket({ simulationName, publicIssue: issueCatalog.toPublicIssue(issue) });
-  return newSession({ roleId, simulationId, simulationName, issueId: issue.id, ticket }, user, studentName);
+/**
+ * A signed-in student's ticket carries their account and its name; a guest's carries the name they typed.
+ * With `chosen`, a signed-in student pays coins to pick the exact ticket instead of a random one.
+ */
+export async function createSession({ studentName, difficulty, roleId, chosen }, user = null, avoid = null) {
+  if (chosen && !user) throw new AppError(401, 'SIGN_IN_REQUIRED', 'Sign in to choose a ticket.');
+  const { simulationId, issue } = chosen
+    ? issueCatalog.chooseTicket(roleId, chosen.simulationId, chosen.issueId)
+    : issueCatalog.pickTicket(roleId, difficulty, user ? ticketsSeenBy(user.id) : undefined, avoid);
+  return paidFor(chosen && user, 'pick', issue.title, async () => {
+    const simulationName = issueCatalog.getSimulationName(simulationId);
+    const ticket = await manager.writeTicket({ simulationName, publicIssue: issueCatalog.toPublicIssue(issue) });
+    return newSession({ roleId, simulationId, simulationName, issueId: issue.id, ticket }, user, studentName);
+  });
+}
+
+/**
+ * Coins are taken first, so two requests cannot spend the same ones, and given back if the work fails.
+ * Without a `user` the work is free.
+ */
+export async function paidFor(user, what, detail, work) {
+  if (!user) return work();
+  await coins.loadWallet(user.id);
+  coins.spend(user.id, what, { detail });
+  try {
+    return await work();
+  } catch (error) {
+    coins.refund(user.id, what, detail);
+    throw error;
+  }
+}
+
+/** Swaps an unstarted ticket for another one of the same kind, for coins. The old one is kept as skipped. */
+export async function skipSession(sessionId, user) {
+  const session = getSession(sessionId);
+  if (!user || session.ownerId !== user.id) throw new AppError(401, 'SIGN_IN_REQUIRED', 'Sign in to skip a ticket.');
+  assertStatus(session, SESSION_STATUS.BRIEFING);
+  const { difficulty } = session.ticket;
+
+  const next = await paidFor(user, 'skip', session.ticket.title, async () => {
+    if (!openSource.isOpenSource(session.simulationId)) {
+      return createSession({ difficulty, roleId: session.roleId }, user, `${session.simulationId}:${session.issueId}`);
+    }
+    const [roleId, language] = (await openSource.loadTicket(session.simulationId)).key.split(':');
+    const seen = new Set(sessionsCollection.filter((entry) => entry.ownerId === user.id).map((entry) => entry.simulationId));
+    const ticket = await openSource.pickReady({ roleId, language, difficulty }, seen, session.simulationId);
+    if (!ticket) throw AppError.notFound('No other ticket is ready for this choice yet, so nothing was taken.', 'NO_TICKET_READY');
+    return openSourceSession(ticket.id, user);
+  });
+  updateSession(sessionId, (latest) => {
+    latest.skippedAt = new Date().toISOString();
+  });
+  return next;
 }
 
 /** Work on an open-source ticket. A signed-in student continues work that was begun; a guest keeps the link, as before. */

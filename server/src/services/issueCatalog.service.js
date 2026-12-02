@@ -48,20 +48,44 @@ export function listSimulations() {
  * Picks a codebase for the role that has a ticket at this difficulty, then a ticket in it.
  * Tickets in `seen` ("simulationId:issueId") come up again only when there is nothing new left.
  */
-export function pickTicket(roleId, difficulty, seen = new Set()) {
+export function pickTicket(roleId, difficulty, seen = new Set(), avoid = null) {
   const candidates = listSimulations()
     .filter((simulation) => simulation.roleId === roleId)
     .flatMap((simulation) =>
       loadManifest(simulation.id)
         .issues.filter((issue) => issue.difficulty === difficulty)
         .map((issue) => ({ simulationId: simulation.id, issue })),
-    );
+    )
+    .filter(({ simulationId, issue }) => `${simulationId}:${issue.id}` !== avoid);
   if (candidates.length === 0) {
     throw AppError.badRequest(`No ${difficulty} tasks are available for this role yet.`, 'NO_ISSUE_AVAILABLE');
   }
   const fresh = candidates.filter(({ simulationId, issue }) => !seen.has(`${simulationId}:${issue.id}`));
   const pool = fresh.length > 0 ? fresh : candidates;
   return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/** Every ticket of a role, as titles a student may choose from. Nothing about the fix leaves here. */
+export function listTickets(roleId) {
+  return listSimulations()
+    .filter((simulation) => simulation.roleId === roleId)
+    .flatMap((simulation) =>
+      loadManifest(simulation.id).issues.map(({ id, title, area, difficulty }) => ({
+        simulationId: simulation.id,
+        simulationName: simulation.name,
+        issueId: id,
+        title,
+        area,
+        difficulty,
+      })),
+    );
+}
+
+/** The ticket a student chose, if it exists for their role. */
+export function chooseTicket(roleId, simulationId, issueId) {
+  const found = listSimulations().some((simulation) => simulation.id === simulationId && simulation.roleId === roleId);
+  if (!found) throw AppError.badRequest('This ticket is not one of this role.', 'NO_ISSUE_AVAILABLE');
+  return { simulationId, issue: getIssue(simulationId, issueId) };
 }
 
 export function getIssue(simulationId, issueId) {

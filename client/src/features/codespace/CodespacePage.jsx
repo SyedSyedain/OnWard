@@ -24,6 +24,7 @@ import TopBar from './components/TopBar.jsx';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useOpenFiles } from './hooks/useOpenFiles.js';
 import { describeTestRun, useTerminal } from './hooks/useTerminal.js';
+import { refreshCoins } from '../../lib/coins.js';
 
 const LEFT_WIDTH = 272;
 const RIGHT_WIDTH = 380;
@@ -242,6 +243,7 @@ function Codespace({ session, onSessionChange }) {
   async function finish() {
     await files.saveAll();
     const { session: submitted } = await sessionsApi.submit(session.id);
+    if (submitted.result.coins) refreshCoins();
     navigate(pathForSession(submitted));
   }
 

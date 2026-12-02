@@ -10,7 +10,13 @@ export const createSessionBody = z.object({
   studentName: z.string().trim().min(2, 'Please enter your name.').max(60),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   roleId: z.enum(['frontend-developer', 'backend-developer']).default('backend-developer'),
+  // A ticket the student chose, for coins. Without it the ticket is random.
+  chosen: z
+    .object({ simulationId: z.string().regex(/^[a-z0-9-]{1,40}$/), issueId: z.string().regex(/^[A-Z]{2}-\d{3}$/) })
+    .optional(),
 });
+
+export const ticketListQuery = z.object({ roleId: z.enum(['frontend-developer', 'backend-developer']) });
 
 export const discoveryRequest = z.object({
   roleId: z.enum(['frontend-developer', 'backend-developer']),

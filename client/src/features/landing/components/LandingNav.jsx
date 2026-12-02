@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_LINKS } from '../content.js';
 import Mark from '../../../components/brand/Mark.jsx';
+import CoinCount from '../../../components/coins/CoinCount.jsx';
+import { useProfile } from '../../../lib/profile.js';
 
 /** Two small floating pills, fixed so they travel with the scroll: the sections in the middle, the student's pages on the right. */
 export default function LandingNav({ inert }) {
   const [raised, setRaised] = useState(false);
   const [activeId, setActiveId] = useState(null);
+  const { user } = useProfile();
 
   useEffect(() => {
     const onScroll = () => setRaised(window.scrollY > 24);
@@ -51,6 +54,7 @@ export default function LandingNav({ inert }) {
           <Link to="/observability" className="key key--small nav__resume nav__monitoring">
             Monitoring
           </Link>
+          <CoinCount user={user} className="key key--small nav__resume nav__coins" />
           <Link to="/tasks" className="key key--small nav__resume">
             My tasks
           </Link>

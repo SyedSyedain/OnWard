@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { discoveryApi } from '../../api/discoveryApi.js';
 import AppBar from '../../components/layout/AppBar.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
+import CoinIcon from '../../components/coins/CoinIcon.jsx';
+import { PRICES, refreshCoins, useCoins } from '../../lib/coins.js';
 import { openSignIn } from '../../lib/account.js';
 import { DIFFICULTIES } from '../../lib/constants.js';
 import { useProfile } from '../../lib/profile.js';
@@ -18,6 +20,7 @@ const isRunning = (run) => run?.status === 'queued' || run?.status === 'running'
 /** Open source, route `/open-source`: searches GitHub for a role and language, and shows what passed the checks. */
 export default function OpenSourcePage() {
   const { user } = useProfile();
+  const wallet = useCoins(user);
   const [roleId, setRoleId] = useState('backend-developer');
   const [language, setLanguage] = useState('javascript');
   const [level, setLevel] = useState('any');
@@ -66,6 +69,7 @@ export default function OpenSourcePage() {
       const result = await discoveryApi.start({ roleId, language });
       // The student may have switched to another role or language meanwhile.
       setData((shown) => (shown?.key === key ? { key, ...result } : shown));
+      refreshCoins();
     } catch (startError) {
       if (startError.code === 'SIGN_IN_REQUIRED') openSignIn('/open-source');
       else setError(startError);
@@ -106,8 +110,19 @@ export default function OpenSourcePage() {
               <Search className="size-4" aria-hidden />
             )}
             {running ? 'Searching GitHub' : user ? 'Search GitHub' : 'Sign in to search'}
+            {user && !running && (
+              <span className="flex items-center gap-1 rounded-full bg-ink/10 px-2 py-0.5 tabular-nums">
+                <CoinIcon size={16} />
+                {PRICES.search}
+              </span>
+            )}
           </button>
         </section>
+        {user && wallet && (
+          <p className="mt-2 text-[13px] text-muted">
+            A search takes {PRICES.search} coins, only when it starts. You have {wallet.balance}.
+          </p>
+        )}
 
         <div className="mt-4 space-y-4">
           <ErrorBanner error={error} />

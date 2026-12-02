@@ -11,7 +11,7 @@ export async function listTasks(userId) {
   await loading(() => workspacesCollection.loadWhere('ownerId', userId));
 
   return sessionsCollection
-    .filter((session) => session.ownerId === userId)
+    .filter((session) => session.ownerId === userId && !session.skippedAt)
     .map(toTask)
     .sort((a, b) => b.lastActiveAt.localeCompare(a.lastActiveAt));
 }

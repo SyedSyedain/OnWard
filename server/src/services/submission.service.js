@@ -10,6 +10,7 @@ import * as recordService from './record.service.js';
 import * as reviewer from './ai/reviewer.service.js';
 import * as workspace from './workspace.service.js';
 import { calculateScore } from './scoring.service.js';
+import * as coins from './coins.service.js';
 import { runWorkspaceTests } from './testRunner.service.js';
 import * as openSource from './opensource/tickets.service.js';
 import { runTicketTests } from './opensource/run.js';
@@ -74,6 +75,7 @@ export async function submit(sessionId) {
     lastReview?.diffHash === hashPatch(diff.patch)
       ? lastReview.review
       : await reviewer.reviewSubmission({ ticket: session.ticket, diff, testResult });
+  if (session.ownerId) await coins.loadWallet(session.ownerId);
 
   // The newest copy: a second submit, or a hint, may have arrived while the tests and review ran.
   session = getSession(sessionId);
@@ -122,10 +124,12 @@ export async function submit(sessionId) {
     },
   });
 
+  // After the record is signed, and apart from it: coins never change what the record says.
+  const earned = coins.earnForSubmission(session, testResult, openSource.isOpenSource(session.simulationId));
   session.status = SESSION_STATUS.SUBMITTED;
   session.submittedAt = submittedAt.toISOString();
   session.testRuns.push(summarizeRun(testResult));
-  session.result = { recordId: record.id, score, review, testResult, diff };
+  session.result = { recordId: record.id, score, review, testResult, diff, ...(earned && { coins: earned }) };
   return saveSession(session);
 }
 

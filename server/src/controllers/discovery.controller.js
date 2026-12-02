@@ -1,14 +1,18 @@
 import { loadTickets } from '../services/auth/account.service.js';
 import * as discovery from '../services/discovery/discovery.service.js';
 import { countReady } from '../services/opensource/tickets.service.js';
+import { loadWallet, spend } from '../services/coins.service.js';
 import { openSourceSession, pickOpenSourceSession, toPublicSession } from '../services/session.service.js';
 
 export async function getDiscovery(req, res) {
   res.set('Cache-Control', 'no-store').json(await discovery.getDiscovery(req.valid.query, req.user));
 }
 
+/** A search by hand costs coins, since it uses the GitHub limit. Joining a search that is already running is free. */
 export async function startDiscovery(req, res) {
-  await discovery.startDiscovery(req.valid.body);
+  const detail = `${req.valid.body.roleId.replace('-developer', '')}, ${req.valid.body.language}`;
+  await loadWallet(req.user.id);
+  await discovery.startDiscovery(req.valid.body, { beforeStart: () => spend(req.user.id, 'search', { detail }) });
   res.status(202).json(await discovery.getDiscovery(req.valid.body, req.user));
 }
 

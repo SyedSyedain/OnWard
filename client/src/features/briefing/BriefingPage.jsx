@@ -1,8 +1,11 @@
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { sessionsApi } from '../../api/sessionsApi.js';
+import CoinIcon from '../../components/coins/CoinIcon.jsx';
 import AppBar from '../../components/layout/AppBar.jsx';
+import { PRICES, refreshCoins, useCoins } from '../../lib/coins.js';
+import { useProfile } from '../../lib/profile.js';
 import PageState from '../../components/ui/PageState.jsx';
 import { useSession } from '../../hooks/useSession.js';
 import { pathForSession } from '../../lib/sessionRoutes.js';
@@ -19,6 +22,9 @@ export default function BriefingPage() {
   const { session, setSession, error } = useSession(sessionId);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(null);
+  const [skipping, setSkipping] = useState(false);
+  const { user } = useProfile();
+  const wallet = useCoins(user);
 
   if (!session) return <PageState error={error} />;
   if (session.status !== 'briefing') return <Navigate to={pathForSession(session)} replace />;
@@ -32,6 +38,24 @@ export default function BriefingPage() {
     } catch (failure) {
       setStartError(failure.message);
       setStarting(false);
+    }
+  }
+
+  // Only the account that owns the ticket can swap it, and only before work starts.
+  const canSkip = Boolean(user && session.owned);
+
+  async function skip() {
+    if (!window.confirm(`Swap this ticket for another ${session.ticket.difficulty} one? This takes ${PRICES.skip} coins.`)) return;
+    setSkipping(true);
+    setStartError(null);
+    try {
+      const { session: next } = await sessionsApi.skip(session.id);
+      refreshCoins();
+      navigate(pathForSession(next), { replace: true });
+    } catch (failure) {
+      setStartError(failure.message);
+    } finally {
+      setSkipping(false);
     }
   }
 
@@ -50,6 +74,20 @@ export default function BriefingPage() {
   return (
     <div className="min-h-dvh bg-paper lg:flex lg:h-dvh lg:flex-col">
       <AppBar session={session} note="Briefing">
+        {canSkip && (
+          <button
+            type="button"
+            onClick={skip}
+            disabled={skipping || starting || (wallet !== null && wallet.balance < PRICES.skip)}
+            title={wallet && wallet.balance < PRICES.skip ? `Skipping needs ${PRICES.skip} coins` : 'Get a different ticket'}
+            className="bar-button bar-button--line font-ui"
+          >
+            {skipping ? <Loader2 className="animate-spin" aria-hidden /> : <Shuffle aria-hidden />}
+            <span className="max-sm:sr-only">Skip</span>
+            <CoinIcon size={16} />
+            {PRICES.skip}
+          </button>
+        )}
         {startButton('Start working')}
       </AppBar>
 

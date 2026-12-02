@@ -67,15 +67,18 @@ export async function getDiscovery(request, user = null) {
   };
 }
 
-/** Starts a search, unless one is running or has just finished for the same role and language. */
-export async function startDiscovery(request) {
+/**
+ * Starts a search, unless one is running or has just finished for the same role and language.
+ * `beforeStart` runs only once every check has passed, just before the search starts (to take coins).
+ */
+export async function startDiscovery(request, { beforeStart } = {}) {
   if (!isConfigured()) {
     throw AppError.conflict('Open-source search is not set up on this server yet.', 'DISCOVERY_NOT_CONFIGURED');
   }
   const key = keyOf(request);
   await loading(() => Promise.all([discoveryCollection.load(runId(key)), discoveryCollection.load(QUERIES_ID), repositoriesCollection.loadWhere('key', key)]));
   const previous = discoveryCollection.get(runId(key));
-  if (previous && isActive(previous)) return;
+  if (previous && isActive(previous)) return false;
   const sinceLast = previous?.finishedAt ? Date.now() - new Date(previous.finishedAt) : Infinity;
   if (previous?.status === 'done' && sinceLast < COOLDOWN_MS) {
     const minutes = Math.ceil((COOLDOWN_MS - sinceLast) / 60_000);
@@ -84,7 +87,9 @@ export async function startDiscovery(request) {
   if ((await loadTicketsFor(key)).length >= POOL_SIZE) {
     throw AppError.conflict(`${POOL_SIZE} tickets are ready for this role and language, which is the most OnWard keeps.`, 'POOL_FULL');
   }
+  beforeStart?.();
   enqueue(request, SEARCH_LIMITS);
+  return true;
 }
 
 /** Searches now, or once the search that is going on ends. @returns the finished run */

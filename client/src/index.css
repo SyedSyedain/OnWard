@@ -27,6 +27,10 @@
   --color-bad-soft: oklch(93% 0.035 27);
   --color-warn: oklch(50% 0.11 70);
   --color-warn-soft: oklch(93% 0.05 85);
+  /* The coin: gold, its rim and the arrow on it. */
+  --color-coin: oklch(81% 0.15 80);
+  --color-coin-rim: oklch(63% 0.13 70);
+  --color-coin-ink: oklch(44% 0.09 65);
 }
 
 @layer base {

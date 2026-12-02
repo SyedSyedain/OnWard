@@ -5,7 +5,9 @@ import { discoveryApi } from '../../../api/discoveryApi.js';
 import { sessionsApi } from '../../../api/sessionsApi.js';
 import { tasksApi } from '../../../api/tasksApi.js';
 import { simulationsApi } from '../../../api/simulationsApi.js';
+import CoinIcon from '../../../components/coins/CoinIcon.jsx';
 import { openSignIn } from '../../../lib/account.js';
+import { PRICES, refreshCoins, useCoins } from '../../../lib/coins.js';
 import { useProfile } from '../../../lib/profile.js';
 import { pathForSession } from '../../../lib/sessionRoutes.js';
 import { DIFFICULTIES } from '../content.js';
@@ -47,6 +49,11 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
   const [unfinished, setUnfinished] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const wallet = useCoins(user);
+  // Paying coins for the exact ticket, instead of a random one. OnWard tickets only.
+  const [choosing, setChoosing] = useState(false);
+  const [tickets, setTickets] = useState([]);
+  const [chosenKey, setChosenKey] = useState('');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -85,6 +92,14 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
       .catch(() => {});
   }, [open, user?.id]);
 
+  useEffect(() => {
+    if (!open || !choosing) return;
+    simulationsApi
+      .tickets(roleId)
+      .then((data) => setTickets(data.tickets))
+      .catch(() => setTickets([]));
+  }, [open, choosing, roleId]);
+
   const roleApps = simulations.filter((simulation) => simulation.roleId === roleId);
   const ticketCount = roleApps.reduce((total, simulation) => total + simulation.issueCount, 0);
 
@@ -92,6 +107,11 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
   // Null until known, so nothing is disabled on a guess.
   const readyHere = openSource && ready ? (ready[roleId]?.[language] ?? { easy: 0, medium: 0, hard: 0 }) : null;
   const noneReady = readyHere !== null && readyHere[difficulty] === 0;
+
+  const choosable = tickets.filter((ticket) => ticket.difficulty === difficulty);
+  const chosen = choosable.find((ticket) => `${ticket.simulationId}:${ticket.issueId}` === chosenKey);
+  const picking = choosing && !openSource && Boolean(user);
+  const cannotAfford = picking && wallet !== null && wallet.balance < PRICES.pick;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -101,7 +121,13 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
       const name = studentName.trim().length >= 2 ? studentName.trim() : 'Guest';
       const { session } = openSource
         ? await discoveryApi.startAny({ studentName: name, difficulty, roleId, language })
-        : await sessionsApi.create({ studentName: name, difficulty, roleId });
+        : await sessionsApi.create({
+            studentName: name,
+            difficulty,
+            roleId,
+            ...(picking && chosen && { chosen: { simulationId: chosen.simulationId, issueId: chosen.issueId } }),
+          });
+      if (picking) refreshCoins();
       navigate(pathForSession(session));
     } catch (createError) {
       setError(createError);
@@ -235,9 +261,49 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
 
         {!openSource && roleApps.length > 0 && (
           <p className="dialog__role">
-            {ticketCount} tickets across {roleApps.map((simulation) => simulation.name).join(', ')}. You get one at
-            random.
+            {ticketCount} tickets across {roleApps.map((simulation) => simulation.name).join(', ')}.{' '}
+            {picking ? 'You choose which one.' : 'You get one at random.'}
           </p>
+        )}
+
+        {!openSource && user && (
+          <div className="pick">
+            <label className="pick__toggle">
+              <input type="checkbox" checked={choosing} onChange={(event) => setChoosing(event.target.checked)} />
+              <span>Choose the exact ticket instead</span>
+              <span className="pick__price">
+                <CoinIcon size={16} /> {PRICES.pick}
+              </span>
+            </label>
+            {choosing && (
+              <>
+                <label className="field field--select">
+                  <span className="field__label">Ticket</span>
+                  <select required value={chosen ? chosenKey : ''} onChange={(event) => setChosenKey(event.target.value)}>
+                    <option value="" disabled>
+                      {choosable.length ? 'Pick one' : 'Loading tickets…'}
+                    </option>
+                    {[...new Set(choosable.map((ticket) => ticket.simulationName))].map((name) => (
+                      <optgroup key={name} label={name}>
+                        {choosable
+                          .filter((ticket) => ticket.simulationName === name)
+                          .map((ticket) => (
+                            <option key={ticket.issueId} value={`${ticket.simulationId}:${ticket.issueId}`}>
+                              {ticket.issueId} · {ticket.title}
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+                <p className="dialog__role">
+                  {cannotAfford
+                    ? `You have ${wallet.balance} coins. Solve a ticket to earn more, or untick this for a random one.`
+                    : `Takes ${PRICES.pick} coins when the ticket is made${wallet ? `; you have ${wallet.balance}` : ''}.`}
+                </p>
+              </>
+            )}
+          </div>
         )}
 
         {error && (
@@ -246,7 +312,7 @@ export default function StartDialog({ open, initialDifficulty = 'easy', initialR
           </p>
         )}
 
-        <button type="submit" className="key key--primary key--wide" disabled={submitting || noneReady}>
+        <button type="submit" className="key key--primary key--wide" disabled={submitting || noneReady || cannotAfford}>
           {submitting ? (openSource ? 'Fetching the project…' : 'Writing your ticket…') : 'Get my ticket'}
         </button>
         {!user && (

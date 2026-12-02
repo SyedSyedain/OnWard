@@ -19,6 +19,12 @@ export async function createSession(req, res) {
   res.status(201).json({ session: sessionService.toPublicSession(session) });
 }
 
+export async function skipSession(req, res) {
+  await loadTickets(req.user.id);
+  const session = await sessionService.skipSession(req.params.sessionId, req.user);
+  res.status(201).json({ session: sessionService.toPublicSession(session) });
+}
+
 export function getSession(req, res) {
   const session = sessionService.getSession(req.params.sessionId);
   res.json({ session: sessionService.toPublicSession(session) });

@@ -4,6 +4,7 @@ import { badgesFor, guestProfile, levelFor, summarise, useProfile } from '../../
 import ActivityGrid from './ActivityGrid.jsx';
 import Breakdown from './Breakdown.jsx';
 import Badges from './Badges.jsx';
+import CoinPanel from './CoinPanel.jsx';
 import ProfileBanner from './ProfileBanner.jsx';
 import ScoreTrend from './ScoreTrend.jsx';
 import TicketList from './TicketList.jsx';
@@ -43,6 +44,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)]">
+            <CoinPanel user={user} />
             <Badges badges={badges} />
             <ScoreTrend history={history} />
           </div>

@@ -15,7 +15,7 @@ Object.assign(process.env, {
 
 const { BASE_SHA, BROKEN, FIXED, FIX_SHA, archive } = await import('./support/sampleProject.js');
 const { discoveryLimiter } = await import('../src/middleware/rateLimiters.js');
-const { sessionsCollection, ticketsCollection, workspacesCollection } = await import('../src/store/index.js');
+const { sessionsCollection, ticketsCollection, workspacesCollection, coinsCollection } = await import('../src/store/index.js');
 const { createApp } = await import('../src/app.js');
 const { discoveryCollection, loginsCollection, repositoriesCollection, usersCollection } = await import('../src/store/index.js');
 const { buildQueries, nextQueries } = await import('../src/services/discovery/queries.js');
@@ -67,6 +67,8 @@ beforeEach(() => {
   for (const entry of discoveryCollection.filter(() => true)) discoveryCollection.delete(entry.id);
   for (const entry of repositoriesCollection.filter(() => true)) repositoriesCollection.delete(entry.id);
   for (const collection of [ticketsCollection, sessionsCollection, workspacesCollection]) for (const entry of collection.filter(() => true)) collection.delete(entry.id);
+  // A search by hand costs coins; these tests are about searching, so the account has plenty.
+  coinsCollection.save({ id: 'usr_1', balance: 1000, entries: [], earnedFor: [], solvedDays: [] });
 });
 
 after(() => {

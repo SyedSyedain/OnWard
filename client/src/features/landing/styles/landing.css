@@ -1029,6 +1029,18 @@
   background: var(--color-sheet);
   font-size: var(--text-md);
 }
+.field select {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-lg) var(--space-md) var(--space-xs);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-entry);
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.field select:focus-visible,
 .field input:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -1px;
@@ -1137,6 +1149,34 @@
 .dialog__role {
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+/* Choosing the exact ticket, for coins. */
+.pick {
+  display: grid;
+  gap: var(--space-xs);
+}
+.pick__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.pick__toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+.pick__price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  font-variant-numeric: tabular-nums;
 }
 .dialog__error {
   color: var(--color-error);
