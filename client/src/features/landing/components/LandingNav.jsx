@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_LINKS } from '../content.js';
 import Mark from '../../../components/brand/Mark.jsx';
-import CoinCount from '../../../components/coins/CoinCount.jsx';
-import { useProfile } from '../../../lib/profile.js';
+import AccountMenu from './AccountMenu.jsx';
 
-/** Two small floating pills, fixed so they travel with the scroll: the sections in the middle, the student's pages on the right. */
+/**
+ * Two small floating pills, fixed so they travel with the scroll: the sections and Monitoring in the middle,
+ * and one menu on the right for the student's coins, tasks and profile.
+ */
 export default function LandingNav({ inert }) {
   const [raised, setRaised] = useState(false);
   const [activeId, setActiveId] = useState(null);
-  const { user } = useProfile();
 
   useEffect(() => {
     const onScroll = () => setRaised(window.scrollY > 24);
@@ -45,24 +46,16 @@ export default function LandingNav({ inert }) {
                 {link.label}
               </a>
             ))}
+            <Link to="/observability" className="nav__monitoring">
+              Monitoring
+            </Link>
           </nav>
         </div>
       </header>
-      {/* The student's own pages sit apart, in the top right corner. */}
-      <nav className={`nav nav--side ${raised ? 'is-raised' : ''}`} aria-label="Your pages" inert={inert}>
-        <div className="nav__bar nav__bar--side">
-          <Link to="/observability" className="key key--small nav__resume nav__monitoring">
-            Monitoring
-          </Link>
-          <CoinCount user={user} className="key key--small nav__resume nav__coins" />
-          <Link to="/tasks" className="key key--small nav__resume">
-            My tasks
-          </Link>
-          <Link to="/profile" className="key key--small nav__resume">
-            Profile
-          </Link>
-        </div>
-      </nav>
+      {/* The student's own pages sit apart, in the top right corner, behind one menu. */}
+      <div className={`nav nav--side ${raised ? 'is-raised' : ''}`} inert={inert}>
+        <AccountMenu />
+      </div>
     </>
   );
 }

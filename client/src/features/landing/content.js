@@ -37,9 +37,6 @@ export const DEMO_CODE = [
   { text: '}' },
 ];
 
-/** The hero's step guide; each step lights up with the matching part of the demo. */
-export const HERO_STEPS = ['Read the ticket', 'Fix the code', 'Pass hidden checks'];
-
 export const DEMO_CHECKS = ['one coupon applies', 'a second use is refused', 'expired ones still fail'];
 
 /**

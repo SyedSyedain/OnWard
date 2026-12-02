@@ -1,13 +1,9 @@
-import { ArrowRight, Check, GitBranch, Search } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { DEMO_CHECKS, HERO_STEPS } from '../content.js';
-import { FINAL_STEP, phaseOf, useBenchDemo } from '../hooks/useBenchDemo.js';
+import { ArrowRight, GitBranch } from 'lucide-react';
+import { useBenchDemo } from '../hooks/useBenchDemo.js';
 import BenchDemo from './BenchDemo.jsx';
 import FlowPaths from './FlowPaths.jsx';
 
 const HEADLINE = ['Do the job', 'before you', 'get it.'];
-/** How long each guide step stays live in the demo, so its fill ends as the next step starts. */
-const STEP_MS = [1600, 2800, 450 * DEMO_CHECKS.length + 200];
 
 export default function HeroSection({ onStart, onOpenSource, ready = true }) {
   const demo = useBenchDemo({ ready });
@@ -50,15 +46,6 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
               </span>
             </button>
           </div>
-          <StepGuide demo={demo} />
-          <div className="hero__search settle" style={{ '--i': 6 }}>
-            <span className="hero__search-note">Want a particular project?</span>
-            <Link to="/open-source" className="key hero__search-key">
-              <Search aria-hidden="true" />
-              Search GitHub repos manually
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </div>
         </div>
 
         <div className="hero__stage">
@@ -96,38 +83,4 @@ function tilt(event) {
 function level(event) {
   event.currentTarget.style.setProperty('--tilt-x', '0deg');
   event.currentTarget.style.setProperty('--tilt-y', '0deg');
-}
-
-/**
- * Three numbered steps that follow the demo on the right. The step being shown
- * is lit; finished steps get a tick. Clicking a step plays the demo from there.
- */
-function StepGuide({ demo }) {
-  const finished = !demo.armed || demo.step === FINAL_STEP;
-  const current = finished ? HERO_STEPS.length : phaseOf(demo.step);
-
-  return (
-    <ol className="guide settle" style={{ '--i': 6 }} aria-label="What happens in the example">
-      {HERO_STEPS.map((label, index) => {
-        const state = index < current ? 'done' : index === current ? 'active' : 'todo';
-        return (
-          <li key={label} className="guide__item" style={{ '--k': index }}>
-            <button
-              type="button"
-              className="guide__step"
-              data-state={state}
-              style={{ '--fill': `${STEP_MS[index]}ms` }}
-              aria-current={state === 'active' ? 'step' : undefined}
-              onClick={() => demo.jumpTo(index)}
-            >
-              <span className="guide__num num" aria-hidden="true">
-                {state === 'done' ? <Check /> : index + 1}
-              </span>
-              {label}
-            </button>
-          </li>
-        );
-      })}
-    </ol>
-  );
 }

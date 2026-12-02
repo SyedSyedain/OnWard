@@ -8,6 +8,7 @@ import LandingNav from './components/LandingNav.jsx';
 import OpenSourceSection from './components/OpenSourceSection.jsx';
 import RecordSection from './components/RecordSection.jsx';
 import RolesSection from './components/RolesSection.jsx';
+import SearchSection from './components/SearchSection.jsx';
 import StartDialog from './components/StartDialog.jsx';
 import TeamSection from './components/TeamSection.jsx';
 import ToolsSection from './components/ToolsSection.jsx';
@@ -64,6 +65,7 @@ export default function LandingPage() {
           onOpenSource={() => openStart('easy', undefined, 'open-source')}
           ready={!playing}
         />
+        <SearchSection />
         <FlowSection />
         <TeamSection />
         <ToolsSection />

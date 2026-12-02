@@ -1,6 +1,6 @@
 /* The moving pictures on the home page: the two nav pills, section titles, roles and open source. */
 
-/* ── nav: sections in the middle, the student's pages in the top right ── */
+/* ── nav: sections and Monitoring in the middle, the student's pages behind one menu in the top right ── */
 .nav__bar--links {
   padding-right: var(--space-xs);
 }
@@ -9,15 +9,108 @@
   right: var(--space-lg);
   translate: none;
 }
-.nav__bar--side {
-  gap: var(--space-2xs);
-  padding: var(--space-2xs);
+/* One button opens the student's pages: coins, My tasks and Profile. */
+.account {
+  position: relative;
 }
-.nav--side .nav__resume {
-  min-height: 40px;
-  padding-inline: var(--space-md);
+.account__button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  padding: var(--space-3xs) var(--space-xs) var(--space-3xs) var(--space-3xs);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-paper-2);
+  font: inherit;
   font-size: var(--text-sm);
-  border-color: transparent;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.account__button:hover,
+.account__button[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--color-paper-2) 10%, transparent);
+}
+.account__avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.account__chevron {
+  width: 16px;
+  height: 16px;
+  transition: rotate var(--dur-short) var(--ease-out);
+}
+.account__button[aria-expanded='true'] .account__chevron {
+  rotate: 180deg;
+}
+.account__menu {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  display: grid;
+  gap: var(--space-3xs);
+  min-width: 13rem;
+  padding: var(--space-2xs);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--color-ink) 96%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--color-paper-2) 12%, transparent),
+    0 18px 40px -14px color-mix(in oklab, var(--color-ink) 85%, transparent);
+  animation: account-in var(--dur-short) var(--ease-out);
+}
+.account__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding-inline: var(--space-sm);
+  border-radius: calc(var(--radius-card) - 4px);
+  color: var(--color-paper-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+.account__item svg {
+  width: 18px;
+  height: 18px;
+}
+.account__item:hover,
+.account__item:focus-visible {
+  background: color-mix(in oklab, var(--color-paper-2) 10%, transparent);
+}
+.account__value {
+  margin-left: auto;
+  color: color-mix(in oklab, var(--color-paper-2) 70%, var(--color-ink));
+  font-variant-numeric: tabular-nums;
+}
+.account__button:focus-visible,
+.account__item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@keyframes account-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account__menu {
+    animation: none;
+  }
+  .account__chevron {
+    transition: none;
+  }
 }
 
 /* ── section titles come into focus word by word ── */
@@ -1503,29 +1596,63 @@
   height: 16px;
 }
 
-/* Under the step guide, with room of its own: the way to the manual GitHub search. */
-.hero__search {
-  display: flex;
-  flex-wrap: wrap;
+/* ── search GitHub by hand: a band of its own between the hero and the flow ── */
+.find {
+  padding-top: var(--space-2xl);
+}
+.find__band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-xs) var(--space-sm);
-  padding-top: var(--space-md);
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
-.hero__search-note {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-.hero__search-key {
-  border: 1.5px solid var(--color-ink);
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
   background: var(--color-sheet);
+  box-shadow: 0 18px 40px -30px color-mix(in oklab, var(--color-ink) 45%, transparent);
+}
+.find__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper-2);
+}
+.find__icon svg {
+  width: 26px;
+  height: 26px;
+}
+.find__kicker {
+  color: var(--color-accent-strong, var(--color-accent));
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.find__title {
+  margin-top: var(--space-3xs);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+.find__line {
+  max-width: 60ch;
+  margin-top: var(--space-2xs);
+  color: var(--color-muted);
+}
+.find__key {
+  min-height: 56px;
+  padding-inline: var(--space-lg);
   font-weight: 600;
 }
-.hero__search-key:hover {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-.hero__search-key svg {
+.find__key svg {
   width: 18px;
   height: 18px;
+}
+@media (max-width: 60rem) {
+  .find__band {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
 }
