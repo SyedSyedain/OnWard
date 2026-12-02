@@ -70,6 +70,8 @@ export async function getDiscovery(request, user = null) {
 /**
  * Starts a search, unless one is running or has just finished for the same role and language.
  * `beforeStart` runs only once every check has passed, just before the search starts (to take coins).
+ * @returns {Promise<{ finished: Promise<object> } | false>} false when a search was already running;
+ *   `finished` resolves with the run once it has ended
  */
 export async function startDiscovery(request, { beforeStart } = {}) {
   if (!isConfigured()) {
@@ -88,8 +90,8 @@ export async function startDiscovery(request, { beforeStart } = {}) {
     throw AppError.conflict(`${POOL_SIZE} tickets are ready for this role and language, which is the most OnWard keeps.`, 'POOL_FULL');
   }
   beforeStart?.();
-  enqueue(request, SEARCH_LIMITS);
-  return true;
+  const { run, done } = enqueue(request, SEARCH_LIMITS);
+  return { finished: done.then(() => run) };
 }
 
 /** Searches now, or once the search that is going on ends. @returns the finished run */

@@ -1,5 +1,5 @@
 import { Loader2, Search, ShieldCheck } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { discoveryApi } from '../../api/discoveryApi.js';
 import AppBar from '../../components/layout/AppBar.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
@@ -48,6 +48,12 @@ export default function OpenSourcePage() {
 
   // While a search runs, its progress is read again every moment.
   const running = data?.key === key && isRunning(data.run);
+  // A search that ends without a new project gives its coins back: show the new balance.
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (wasRunning.current && !running && user) refreshCoins();
+    wasRunning.current = running;
+  }, [running, user]);
   useEffect(() => {
     if (!running) return undefined;
     let current = true;
@@ -120,7 +126,7 @@ export default function OpenSourcePage() {
         </section>
         {user && wallet && (
           <p className="mt-2 text-[13px] text-muted">
-            A search takes {PRICES.search} coins, only when it starts. Starting a ticket below takes {PRICES.pick}; a random one
+            A search takes {PRICES.search} coins, given back if it finds nothing new. Starting a ticket below takes {PRICES.pick}; a random one
             from Start a simulation is free. You have {wallet.balance}.
           </p>
         )}

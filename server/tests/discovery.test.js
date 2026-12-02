@@ -115,6 +115,8 @@ test('keeps a repository with fixes proven in the sandbox, and never shows where
 
   assert.equal(result.run.status, 'done');
   assert.deepEqual(result.run.counts, { matching: 6, read: 2, suitable: 1, inspected: 1, checked: 2, kept: 1 });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(coinsCollection.get('usr_1').balance, 970, 'a search that adds a project keeps its 30 coins');
   assert.deepEqual(result.run.rejections, { tutorial_or_template: 1 });
   const [repo] = result.repositories;
   assert.equal(repo.state, 'ready');

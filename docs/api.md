@@ -136,7 +136,7 @@ hidden checks and, when signed in, the student's own `session` on it. The pull r
 ### `POST /discovery`
 
 Signed-in only. `{ "roleId", "language" }`. Starts a background search for 30 coins and returns `202` with the same body as above.
-The coins are taken only when a search starts; joining one that is already running is free.
+The coins are taken only when a search starts, and given back when it ends without adding a project (or fails); joining one that is already running is free.
 `409 SEARCHED_RECENTLY` within ten minutes of the last one, `409 POOL_FULL` when 15 tickets are ready, `409 DISCOVERY_NOT_CONFIGURED` without `GITHUB_DISCOVERY_TOKEN`.
 
 ### `GET /discovery/ready`

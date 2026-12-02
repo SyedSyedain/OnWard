@@ -149,17 +149,27 @@ test('coins taken for something that then fails are given back', async () => {
   assert.equal(await balance(), before);
 });
 
-test('a search by hand costs 30 coins, and a refused one costs nothing', async () => {
+test('a search by hand costs 30 coins, given back when it adds nothing', async () => {
   const request = { roleId: 'backend-developer', language: 'javascript' };
-  await setBalance(40);
-  const before = await balance();
+  await setBalance(20);
   assert.equal((await call('POST', '/discovery', request, null)).status, 401);
+  const short = await call('POST', '/discovery', request);
+  assert.equal(short.status, 402);
+  assert.equal(await balance(), 20, 'a refused search takes nothing');
+
+  await setBalance(40);
   const started = await call('POST', '/discovery', request);
   assert.equal(started.status, 202);
-  assert.equal(await balance(), before - 30);
-  const short = await call('POST', '/discovery', { ...request, language: 'typescript' });
-  assert.equal(short.status, 402);
-  assert.equal(await balance(), before - 30);
+  // GitHub is not reachable in this test, so the search ends without a new project: the coins come back.
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const { run } = (await call('GET', `/discovery?${new URLSearchParams(request)}`)).body;
+    if (!['queued', 'running'].includes(run.status)) break;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(await balance(), 40);
+  const [last, before] = (await call('GET', '/coins')).body.entries;
+  assert.deepEqual([before.reason, before.amount, last.reason, last.amount], ['search', -30, 'refund', 30], 'taken when it started, given back when it ended');
 });
 
 test('an account from before the 500 welcome gets the difference once', async () => {
