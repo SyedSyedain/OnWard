@@ -83,3 +83,6 @@ export const discoveryLimiter = limiter(6, 'Too many searches. Please wait a min
 
 /** Restoring a lost record checks a signature and may write it back, so it is limited too. */
 export const restoreLimiter = limiter(120, 'Too many record requests. Please wait a minute.');
+
+/** The monitoring page and the open web apps of a whole class, each asking every few seconds. */
+export const observabilityLimiter = limiter(3000, 'Too many monitoring requests. Please wait a minute.', { keyGenerator: addressKey });

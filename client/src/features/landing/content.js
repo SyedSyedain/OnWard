@@ -210,6 +210,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Roles', href: '#roles' },
       { label: 'Work record', href: '#record' },
       { label: 'Open source', href: '#open-source' },
+      { label: 'Live monitoring', href: '/observability' },
     ],
   },
   {

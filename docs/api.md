@@ -14,6 +14,14 @@ Base URL: `http://localhost:5050/api`. All bodies are JSON. Errors use
 `ai` is the first configured provider (`"openai"` or `"gemini"`), or `"fallback"` when no AI key is set.
 `storage` is `"mongodb"`, `"files"`, or `"unavailable"` (status 503) until the database is first reached.
 
+### `GET /observability/metrics?minutes=15`
+
+What the live monitoring page (`/observability`) shows, measured from real requests since the server started: requests in the last 60 seconds and in the chosen 5 to 60 minutes, failed requests (4xx and 5xx) and the error rate, average and P95 response time, each minute, each action, the latest activity, active devices and the server's health. Only the pattern of each address is kept (`/api/sessions/:ticket`), never ids, tokens, queries, names or code. Kept in memory, so it starts again when the server does. The monitoring page's own requests and `/health` are not counted.
+
+### `POST /observability/visits`
+
+`{ "device", "page"? }` from the web app: a page was opened, or the app is still open (every 20 seconds while visible). `device` is a random name the browser made for itself; it is kept only as a hash, to count active devices. Returns `204`.
+
 ### `GET /simulations`
 
 The codebases students can be placed in, without any ticket details:

@@ -7,6 +7,7 @@ import cors from 'cors';
 import express from 'express';
 import { config } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { observe } from './middleware/observe.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { apiRouter } from './routes/index.js';
 
@@ -16,6 +17,8 @@ export function createApp() {
   app.disable('x-powered-by');
   // Hosted behind one proxy (Render), so rate limits must read the visitor's address from it.
   if (config.nodeEnv === 'production') app.set('trust proxy', 1);
+  // First, so that it sees every request and measures all of its time.
+  app.use(observe);
   app.use(securityHeaders({ https: config.nodeEnv === 'production' }));
   app.use(cors({ origin: config.clientOrigin }));
   // An import holds every changed file of a ticket (at most 2 MB of them).

@@ -11,12 +11,15 @@ import { validate } from '../middleware/validate.js';
 import { copyQuery, discoveryRequest, importBody, openSourceSessionBody, ticketParams } from '../schemas/request.schemas.js';
 import { durable } from '../middleware/storage.js';
 import { authRouter } from './auth.routes.js';
+import { observabilityRouter } from './observability.routes.js';
 import { recordsRouter } from './records.routes.js';
 import { sessionsRouter } from './sessions.routes.js';
 
 export const apiRouter = Router();
 
 apiRouter.get('/health', getHealth);
+// Before storage and accounts, so that watching the app does not add work to it.
+apiRouter.use('/observability', observabilityRouter);
 apiRouter.get('/simulations', listSimulations);
 // Opened by git, which has no account: the link itself is the permission.
 apiRouter.get('/git/:token/:name/info/refs', git.advertise);
