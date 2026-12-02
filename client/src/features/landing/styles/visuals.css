@@ -1503,22 +1503,29 @@
   height: 16px;
 }
 
-/* A quiet line under the hero buttons, so the manual search is found without scrolling. */
+/* Under the step guide, with room of its own: the way to the manual GitHub search. */
 .hero__search {
-  justify-self: start;
-  align-self: start;
-  margin-top: calc(-1 * var(--space-xs));
-  position: relative;
-  color: var(--color-ink);
-  font-size: var(--text-md);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
-.hero__search svg {
-  width: 16px;
-  height: 16px;
+.hero__search-note {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
-.hero__search:hover svg {
-  transform: none;
+.hero__search-key {
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-sheet);
+  font-weight: 600;
+}
+.hero__search-key:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.hero__search-key svg {
+  width: 18px;
+  height: 18px;
 }

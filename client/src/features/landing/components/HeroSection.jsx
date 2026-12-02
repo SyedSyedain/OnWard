@@ -50,11 +50,15 @@ export default function HeroSection({ onStart, onOpenSource, ready = true }) {
               </span>
             </button>
           </div>
-          <Link to="/open-source" className="text-button hero__search settle" style={{ '--i': 6 }}>
-            <Search aria-hidden="true" />
-            Search GitHub repos manually
-          </Link>
           <StepGuide demo={demo} />
+          <div className="hero__search settle" style={{ '--i': 6 }}>
+            <span className="hero__search-note">Want a particular project?</span>
+            <Link to="/open-source" className="key hero__search-key">
+              <Search aria-hidden="true" />
+              Search GitHub repos manually
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         <div className="hero__stage">
