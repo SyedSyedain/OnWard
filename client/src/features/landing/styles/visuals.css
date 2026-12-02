@@ -1491,3 +1491,14 @@
     font-size: 0.9375rem;
   }
 }
+
+/* One quiet button under the levels: the way to a manual GitHub search. */
+.os-search {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-lg);
+}
+.os-search svg {
+  width: 16px;
+  height: 16px;
+}

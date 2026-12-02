@@ -59,9 +59,13 @@ export default function OpenSourceSection({ onStart }) {
             </li>
           ))}
         </ul>
-        <Link to="/open-source" className="text-button rgrid__more">
-          See all projects, or search GitHub for more
-        </Link>
+        {/* The search itself lives on the open source page; this is only the way there. */}
+        <div className="os-search">
+          <Link to="/open-source" className="key key--small">
+            <Search aria-hidden="true" />
+            Search GitHub repos manually
+          </Link>
+        </div>
       </div>
     </section>
   );

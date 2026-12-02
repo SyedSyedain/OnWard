@@ -1368,10 +1368,6 @@
 .rgrid--three .rcard__body {
   padding: var(--space-lg);
 }
-.rgrid__more {
-  margin-top: var(--space-md);
-  text-decoration: none;
-}
 .key--second {
   min-height: 56px;
   padding-inline: var(--space-lg);
